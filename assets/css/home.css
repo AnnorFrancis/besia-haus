@@ -230,3 +230,13 @@
   .h-marquee__track { animation: none; }
   .h-way, .h-rooms__stage img { transition: none; }
 }
+
+/* The hero the Bēsia way: only the name sits on the photograph, centred, with one short
+   line centred under it. Everything else moves to the dark band below the photograph. */
+.cine--home .cine__content { width: 100%; text-align: center; margin-block: auto; padding-bottom: clamp(70px, 11vh, 120px); }
+.cine--home .h-mark { margin: 0; padding-left: 0.085em; }
+.cine--home .h-tagline { margin-top: clamp(18px, 3.2vh, 34px); letter-spacing: 0.42em; padding-left: 0.42em; font-size: clamp(0.84rem, 0.7rem + 0.5vw, 1.06rem); }
+.h-under { padding: clamp(40px, 7vh, 78px) 0 clamp(44px, 8vh, 86px); }
+.h-under .h-herorow { margin-top: 0; align-items: center; }
+.h-under .deck { max-width: 40ch; font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); line-height: 1.4; color: var(--fg); }
+.h-under .btn-row { margin-top: 28px; }

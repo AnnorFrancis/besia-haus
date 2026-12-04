@@ -196,3 +196,8 @@ html.intro-on .cine--home .cine__content > *, html.intro-on .cine--home .cine__m
 .cine__folio::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brass-lit); }
 @media (min-width: 1000px) { .cine__folio { display: inline-flex; } .cine__folio + .cine__cue { margin-left: 28px; } }
 @media (max-width: 1599px) { .cine--home .cine__folio { display: none; } }
+
+/* No counters and no writing under any film or slideshow: only the quiet progress marks stay. */
+.cine__count, .cine__cap { display: none; }
+.cine__meter { justify-content: center; }
+.cine__cue { position: absolute; right: 0; margin-left: 0; }

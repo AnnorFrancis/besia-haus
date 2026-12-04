@@ -106,7 +106,7 @@ window.HAUS_HOME = function (kit) {
     if (sec.getAttribute('data-bg') !== name) { sec.setAttribute('data-bg', name); if (bg) bg.style.backgroundImage = 'url("' + img(name) + '")'; }
     var cap = Number(ev.capacity) || 0, left = H.spacesLeft(ev), taken = Math.max(0, cap - left), pct = cap ? Math.round(taken / cap * 100) : 0;
     var avail = H.availability(ev), closed = !!avail.closed, url = kit.eventUrl(ev);
-    $('#feature-copy').innerHTML = '<span class="macron macron--lg"></span><p class="label" style="margin-top:18px">This week at the house · ' + esc(H.catOf(ev.cat).name) + '</p>' +
+    $('#feature-copy').innerHTML = '<span class="macron macron--lg"></span><p class="label" style="margin-top:18px">' + esc(H.catOf(ev.cat).name) + '</p>' +
       '<h2 class="display">' + esc(ev.title) + '</h2><p class="deck">' + esc(ev.line) + '</p>' +
       '<div class="h-count" id="feature-count" aria-label="Time until doors"></div>';
     $('#feature-ticket').innerHTML = '<p class="label">' + esc(H.fmt.relative(ev.start)) + '</p>' +
