@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <title>Team dashboard · Bēsia Haus</title>
+  <link rel="stylesheet" href="../assets/css/haus.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="../assets/js/qrcode.js"></script>
+  <script defer src="../assets/js/haus-data.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body data-ground="ivory">
+  <a class="skip" href="#section">Skip to the section</a>
+  <div class="glows" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Sidebar on a laptop. The same panel is the menu drawer on a phone. -->
+    <aside class="sidebar glass" id="sidebar" aria-label="Team dashboard menu">
+      <div class="brand">
+        <p class="brand-name">BĒSIA HAUS</p>
+        <p class="brand-sub label">Team dashboard</p>
+      </div>
+      <nav class="nav" id="nav" aria-label="Sections"></nav>
+      <div class="sidebar-foot">
+        <p>Demonstration build. Every name, event and figure is a sample.</p>
+        <button type="button" class="btn btn--sm btn--glass menu-close" data-act="menu-close">Close menu</button>
+      </div>
+    </aside>
+    <div class="nav-scrim" id="nav-scrim"></div>
+
+    <div class="stage">
+      <!-- Top bar below laptop width: section tabs on a tablet, a Menu button on a phone. -->
+      <header class="topbar" id="topbar">
+        <div class="brand brand--bar">
+          <p class="brand-name">BĒSIA HAUS</p>
+        </div>
+        <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+        <button type="button" class="menu-btn" id="menu-button" data-act="menu" aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </header>
+
+      <main class="main" id="main">
+        <header class="page-head">
+          <div class="page-heading">
+            <span class="macron macron--lg" aria-hidden="true"></span>
+            <h1 class="page-title" id="page-title" tabindex="-1">Overview</h1>
+            <p class="page-line" id="page-line">Today at a glance.</p>
+          </div>
+          <div class="who" id="who">
+            <span class="chip who-chip" id="who-chip">Demonstration · signed in as Dana, Owner</span>
+            <div class="seg" id="role-switch" role="group" aria-label="View the dashboard as"></div>
+          </div>
+        </header>
+
+        <div class="section" id="section">
+          <noscript><p class="empty">This dashboard needs JavaScript switched on in the browser.</p></noscript>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail drawer: right-hand panel on a laptop, bottom sheet on a phone. -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <header class="drawer-head">
+      <h2 class="h3" id="drawer-title"></h2>
+      <button type="button" class="icon-btn" id="drawer-close" data-act="drawer-close" aria-label="Close this panel">×</button>
+    </header>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- The house's own question box, used before anything that cannot be undone. -->
+  <div class="dialog" id="dialog" aria-hidden="true">
+    <div class="dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+      <span class="macron" aria-hidden="true"></span>
+      <h2 class="h3" id="dialog-title"></h2>
+      <p id="dialog-text"></p>
+      <label class="field" id="dialog-field" hidden>
+        <span class="field-label" id="dialog-label"></span>
+        <textarea id="dialog-input" rows="3" maxlength="200"></textarea>
+      </label>
+      <p class="field-error" id="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn--sm btn--line" id="dialog-cancel" data-act="dialog-cancel">Go back</button>
+        <button type="button" class="btn btn--sm" id="dialog-ok" data-act="dialog-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-relevant="additions"></div>
+</body>
+</html>

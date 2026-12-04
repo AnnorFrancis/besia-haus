@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bēsia Haus · the app</title>
+<meta name="description" content="The Bēsia Haus app: what is on at the house, tickets, tables, wellness and beauty appointments. Demonstration build.">
+<meta name="theme-color" content="#12161C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bēsia Haus">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="../assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/haus.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="stage">
+  <aside class="stage__side stage__side--left" aria-label="About this demonstration">
+    <div class="stage__mark">Bēsia <b>Haus</b></div>
+    <h1 class="stage__title">The house,<br>in your pocket.</h1>
+    <span class="macron macron--lg"></span>
+    <p class="stage__text" style="margin-top:18px">A working demonstration of the customer app. Everything you tap is live: tickets, tables, the waitlist, beauty requests.</p>
+    <div id="stage-qr" hidden>
+      <div class="stage__qr" id="stage-qr-code"></div>
+      <span class="small">Point a phone camera here to open it on your own phone.</span>
+    </div>
+  </aside>
+
+  <div class="device" id="device">
+    <div class="device__island"></div>
+    <div class="device__status" aria-hidden="true">
+      <span id="clock">9:41</span>
+      <span>
+        <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+        <svg viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0M4 7a6.4 6.4 0 0 1 9 0"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor" stroke="none"/></svg>
+        <svg viewBox="0 0 27 13" fill="none"><rect x=".7" y=".7" width="22.6" height="11.6" rx="3.6" stroke="currentColor" opacity=".45" stroke-width="1.2"/><rect x="2.3" y="2.3" width="17" height="8.4" rx="2.2" fill="currentColor"/><path d="M25 4.5v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="currentColor" opacity=".5"/></svg>
+      </span>
+    </div>
+
+    <div class="app" id="app" data-ground="ink">
+      <div id="view"></div>
+      <nav class="tabs is-hidden" id="tabs" aria-label="Main"></nav>
+      <div id="overlay"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <aside class="stage__side" aria-label="Things to try">
+    <span class="label" style="color:var(--brass-lit)">Try this</span>
+    <ol class="try">
+      <li><b>1</b><span><strong>Buy a ticket</strong>Open Night Salon, choose two entries, pay by Mobile Money. Your QR ticket appears.</span></li>
+      <li><b>2</b><span><strong>Join a waitlist</strong>Mat Pilates is full. One tap puts you in line.</span></li>
+      <li><b>3</b><span><strong>Ask for an appointment</strong>Beauty is a request the team approves, never an instant booking.</span></li>
+    </ol>
+    <div class="stage__links">
+      <a class="btn btn--glass btn--sm" href="../admin/index.html" target="_blank" rel="noopener">Open the team dashboard</a>
+      <a class="btn btn--glass btn--sm" href="../index.html" target="_blank" rel="noopener">Open the website</a>
+    </div>
+    <p class="small" style="margin-top:18px;color:#8F887B">Demonstration build. No money moves and nothing is sent.</p>
+  </aside>
+</div>
+
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#12161C;color:#F4EDE0;text-align:center">The Bēsia Haus app needs JavaScript switched on.</p></noscript>
+
+<script src="../assets/js/qrcode.js" defer></script>
+<script src="../assets/js/haus-data.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

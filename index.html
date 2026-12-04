@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bēsia Haus · A social house in Cantonments, Accra</title>
+  <meta name="description" content="Bēsia Haus is a social house in Cantonments, Accra. Supper clubs, wellness, music, workshops and private evenings, under one roof.">
+  <meta name="theme-color" content="#0B0E12">
+  <link rel="stylesheet" href="assets/css/haus.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.HAUS_SITE_READY)document.documentElement.classList.remove('js')},2500)</script>
+  <script src="assets/js/haus-data.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body id="top" data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <!-- nav:start -->
+  <header class="nav-wrap">
+    <nav class="nav glass" aria-label="Main">
+      <a class="wordmark" href="index.html" aria-label="Bēsia Haus, home">BĒSIA <span>HAUS</span></a>
+      <div class="nav__links">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="whats-on.html">What's On</a>
+        <a href="index.html#experiences">Experiences</a>
+        <a href="space.html">The Space</a>
+        <a href="beauty.html">Beauty</a>
+        <a href="index.html#about">About</a>
+      </div>
+      <div class="nav__aside">
+        <a href="app/index.html#/tickets">My Bookings</a>
+        <a class="btn btn--brass btn--sm" href="whats-on.html">What's On</a>
+      </div>
+      <button class="nav__menu" id="menu-open" type="button" aria-expanded="false" aria-controls="menu">Menu<span class="nav__burger" aria-hidden="true"></span></button>
+    </nav>
+  </header>
+  <div class="menu" id="menu" data-ground="ink" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="menu__top">
+      <a class="wordmark" href="index.html" aria-label="Bēsia Haus, home">BĒSIA <span>HAUS</span></a>
+      <button class="nav__menu" id="menu-close" type="button">Close</button>
+    </div>
+    <nav class="menu__main" aria-label="Main, full screen">
+      <a href="index.html" aria-current="page" style="--i:0">Home</a>
+      <a href="whats-on.html" style="--i:1">What's On</a>
+      <a href="index.html#experiences" style="--i:2">Experiences</a>
+      <a href="space.html" style="--i:3">The Space</a>
+      <a href="beauty.html" style="--i:4">Beauty</a>
+      <a href="index.html#about" style="--i:5">About</a>
+    </nav>
+    <nav class="menu__more" aria-label="More from the house">
+      <a href="partners.html">Partner With Us</a>
+      <a href="space.html#hire">Private Hire</a>
+      <a href="index.html#journal">Journal</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="app/index.html#/tickets">My Bookings</a>
+    </nav>
+    <p class="menu__foot small">A social house · Cantonments, Accra</p>
+  </div>
+  <!-- nav:end -->
+  <main id="main" tabindex="-1">
+
+    <!-- 1. Hero -->
+    <section class="hero" data-ground="night" aria-labelledby="hero-title">
+      <!-- HERO FILM SLOT. The owner's film goes here, behind the glows:
+           <video class="hero__film" autoplay muted loop playsinline poster="assets/img/hero-poster.webp">
+             <source src="assets/video/hero.mp4" type="video/mp4">
+           </video>
+           Give it position: absolute; inset: 0; object-fit: cover; z-index: -2. -->
+      <div class="hero__glow" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="label reveal">A social house · Cantonments, Accra</p>
+          <h1 class="mast hero__mast" id="hero-title" aria-label="Bēsia Haus">
+            <span class="rise" aria-hidden="true"><span style="--i:0">B</span><span style="--i:1">Ē</span><span style="--i:2">S</span><span style="--i:3">I</span><span style="--i:4">A</span></span>
+            <span class="rise hero__haus" aria-hidden="true"><span style="--i:5">H</span><span style="--i:6">A</span><span style="--i:7">U</span><span style="--i:8">S</span></span>
+          </h1>
+          <p class="deck reveal" style="--i:4">Supper clubs, wellness, music, workshops and private evenings, under one roof.</p>
+          <div class="btn-row reveal" style="--i:5">
+            <a class="btn btn--brass" href="whats-on.html">See what's on</a>
+            <a class="btn btn--ghost" href="space.html#hire">Hire the house</a>
+          </div>
+        </div>
+        <div class="fan reveal" id="hero-fan" style="--i:3"></div>
+      </div>
+
+      <div class="wrap">
+        <div class="next glass reveal" id="hero-next" style="--i:6" hidden></div>
+      </div>
+    </section>
+
+    <!-- 2. Marquee -->
+    <section class="marquee" data-ground="ink" aria-label="What happens at the house">
+      <div class="marquee__track" id="marquee"></div>
+    </section>
+
+    <!-- 3. This week at the house -->
+    <section class="section" data-ground="ivory" aria-labelledby="week-title">
+      <div class="wrap sec-head reveal">
+        <div>
+          <span class="macron"></span>
+          <p class="label">The programme</p>
+          <h2 class="h2" id="week-title">This week at the house</h2>
+        </div>
+        <div class="sec-head__side">
+          <a class="link-arrow" href="whats-on.html">The full calendar</a>
+          <div class="rail-nav" data-rail-nav="home-rail">
+            <button class="iconbtn iconbtn--line" type="button" data-dir="-1" aria-label="Scroll the events back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+            <button class="iconbtn iconbtn--line" type="button" data-dir="1" aria-label="Scroll the events on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="rail" id="home-rail" role="region" aria-label="Upcoming events" tabindex="0"></div>
+    </section>
+
+    <!-- 4. Experiences -->
+    <section class="section" id="experiences" data-ground="paper" aria-labelledby="exp-title">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <span class="macron"></span>
+            <p class="label">Experiences</p>
+            <h2 class="h2" id="exp-title">Six ways to spend an evening.</h2>
+          </div>
+        </div>
+        <div class="index" id="exp-index"></div>
+      </div>
+    </section>
+
+    <!-- 5. The Space -->
+    <section class="section" data-ground="ink" aria-labelledby="space-title">
+      <div class="wrap split">
+        <figure class="arch reveal">
+          <img src="assets/img/lifestyle-sunset.webp" srcset="assets/img/lifestyle-sunset-sm.webp 480w, assets/img/lifestyle-sunset.webp 854w" sizes="(min-width: 900px) 38vw, 88vw" alt="A guest resting beside a fire bowl on a terrace at dusk" width="854" height="1280" loading="lazy" decoding="async">
+        </figure>
+        <div class="split__copy">
+          <span class="macron reveal"></span>
+          <p class="label reveal">The Space</p>
+          <h2 class="h2 reveal" id="space-title" style="--i:1">Five rooms, one front door.</h2>
+          <p class="deck reveal" style="--i:2">A room for a hundred, a table for twenty four, a terrace for the morning. Each one can be yours for an evening.</p>
+          <ul class="rooms reveal" id="home-rooms" style="--i:3"></ul>
+          <div class="btn-row reveal" style="--i:4">
+            <a class="btn btn--ivory" href="space.html">See the space</a>
+            <a class="link-arrow" href="space.html#hire">Enquire about private hire</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Bēsia Beauty -->
+    <section class="teaser" data-ground="blush" aria-labelledby="beauty-title">
+      <div class="wrap split split--wide-left">
+        <div class="split__copy">
+          <span class="macron reveal"></span>
+          <p class="label reveal">By appointment</p>
+          <h2 class="display reveal" id="beauty-title" style="--i:1">Bēsia Beauty</h2>
+          <p class="deck reveal" style="--i:2">Hair, extensions, lashes and treatments, still here and still by appointment. You ask, the team confirms.</p>
+          <div class="btn-row reveal" style="--i:3">
+            <a class="btn" href="beauty.html">Request an appointment</a>
+          </div>
+        </div>
+        <figure class="arch arch--sm reveal">
+          <img src="assets/img/editorial-white-terracotta.webp" srcset="assets/img/editorial-white-terracotta-sm.webp 581w, assets/img/editorial-white-terracotta.webp 1032w" sizes="(min-width: 900px) 30vw, 80vw" alt="A woman in a white ruffled dress, in profile against a terracotta backdrop" width="1032" height="1280" loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <!-- 7. About -->
+    <section class="section" id="about" data-ground="ivory" aria-labelledby="about-title">
+      <div class="wrap">
+        <span class="macron reveal"></span>
+        <p class="label reveal">About the house</p>
+        <h2 class="display statement reveal" id="about-title" style="--i:1">A house for the things that bring people together.</h2>
+        <div class="principles">
+          <article class="reveal" style="--i:0">
+            <p class="label">01</p>
+            <h3 class="h3">One table</h3>
+            <p>Eat with people you have not met yet. The long table does the introductions.</p>
+          </article>
+          <article class="reveal" style="--i:1">
+            <p class="label">02</p>
+            <h3 class="h3">Slow on purpose</h3>
+            <p>Wellness without the performance. Small classes, warm rooms, no mirrors on the wall.</p>
+          </article>
+          <article class="reveal" style="--i:2">
+            <p class="label">03</p>
+            <h3 class="h3">Made here</h3>
+            <p>Workshops, music and ideas produced in house and with partners who care about the detail.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Journal -->
+    <section class="section section--tight" id="journal" data-ground="paper" aria-labelledby="journal-title">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <span class="macron"></span>
+            <p class="label">Journal</p>
+            <h2 class="h2" id="journal-title">Notes from the house.</h2>
+          </div>
+        </div>
+        <div class="journal">
+          <article class="reveal" style="--i:0">
+            <span class="pill">Coming soon</span>
+            <h3 class="h3">After the last plate</h3>
+            <p>What was cooked, who came and what was said at the long table.</p>
+          </article>
+          <article class="reveal" style="--i:1">
+            <span class="pill">Coming soon</span>
+            <h3 class="h3">On the turntable</h3>
+            <p>The records behind each Night Salon, with notes from the selectors.</p>
+          </article>
+          <article class="reveal" style="--i:2">
+            <span class="pill">Coming soon</span>
+            <h3 class="h3">Meet the makers</h3>
+            <p>Short interviews with the people who teach, cook and play here.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Partner with us -->
+    <section class="section band" data-ground="moss" aria-labelledby="partner-title">
+      <div class="wrap">
+        <span class="macron reveal"></span>
+        <p class="label reveal">An open house</p>
+        <h2 class="h2 reveal" id="partner-title" style="--i:1">Partner with us.</h2>
+        <p class="deck reveal" style="--i:2">Bring an idea, a product or a craft. The house brings the rooms, the guests and the booking desk.</p>
+        <ul class="chips reveal" style="--i:3" aria-label="Ways to work together">
+          <li class="chip">Sponsorship</li>
+          <li class="chip">In kind</li>
+          <li class="chip">Food and drink</li>
+          <li class="chip">Vendors and makers</li>
+          <li class="chip">Creatives and facilitators</li>
+        </ul>
+        <a class="btn btn--brass reveal" href="partners.html" style="--i:4">Partner with us</a>
+      </div>
+    </section>
+
+    <!-- 10. Newsletter and contact -->
+    <section class="section" id="contact" data-ground="clay" aria-labelledby="contact-title">
+      <div class="wrap contact">
+        <div>
+          <span class="macron reveal"></span>
+          <p class="label reveal">The programme, by email</p>
+          <h2 class="h2 reveal" id="contact-title" style="--i:1">Hear it first.</h2>
+          <p class="reveal" style="--i:2;margin-top:16px;max-width:40ch">New dates go to the list a day before they go anywhere else.</p>
+          <form class="form news reveal" id="news-form" style="--i:3" novalidate>
+            <div class="field">
+              <label for="news-email">Email address</label>
+              <div class="news__row">
+                <input class="input" id="news-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@example.com" required>
+                <button class="btn btn--ivory" type="submit">Join the list</button>
+              </div>
+            </div>
+            <label class="check">
+              <input type="checkbox" name="consent" id="news-consent" required>
+              <span>Yes, send me the Haus programme. I can unsubscribe at any time.</span>
+            </label>
+          </form>
+        </div>
+        <div>
+          <p class="label reveal">Find us</p>
+          <ul class="contact__list reveal" style="--i:1">
+            <li><span>Where</span><p>Cantonments, Accra</p></li>
+            <li><span>Email</span><a href="mailto:hello@besia.co">hello@besia.co</a></li>
+            <li><span>WhatsApp</span><a href="https://wa.me/233240787993" target="_blank" rel="noopener noreferrer">+233 24 078 7993</a></li>
+            <li><span>Instagram</span><a href="https://www.instagram.com/besia.hq/" target="_blank" rel="noopener noreferrer">@besia.hq</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <!-- foot:start -->
+  <footer class="foot" data-ground="night">
+    <div class="wrap">
+      <a class="foot__mark" href="index.html" aria-label="Bēsia Haus, home">BĒSIA <span>HAUS</span></a>
+      <div class="foot__grid">
+        <div class="foot__blurb">
+          <span class="macron"></span>
+          <p>A social house in Cantonments, Accra. Supper clubs, wellness, music, workshops and private evenings, under one roof.</p>
+        </div>
+        <nav class="foot__col" aria-label="Explore">
+          <p class="label">Explore</p>
+          <a href="index.html" aria-current="page">Home</a>
+          <a href="whats-on.html">What's On</a>
+          <a href="index.html#experiences">Experiences</a>
+          <a href="space.html">The Space</a>
+          <a href="beauty.html">Beauty</a>
+          <a href="index.html#about">About</a>
+        </nav>
+        <nav class="foot__col" aria-label="The house">
+          <p class="label">The house</p>
+          <a href="partners.html">Partner With Us</a>
+          <a href="space.html#hire">Private Hire</a>
+          <a href="index.html#journal">Journal</a>
+          <a href="index.html#contact">Contact</a>
+          <a href="app/index.html#/tickets">My Bookings</a>
+        </nav>
+        <div class="foot__col">
+          <p class="label">Say hello</p>
+          <a href="mailto:hello@besia.co">hello@besia.co</a>
+          <a href="https://wa.me/233240787993" target="_blank" rel="noopener noreferrer">WhatsApp the house</a>
+          <a href="https://www.instagram.com/besia.hq/" target="_blank" rel="noopener noreferrer">Instagram @besia.hq</a>
+        </div>
+      </div>
+      <div class="foot__base">
+        <p class="sample-note">Sample for presentation · events, hosts and prices are placeholders · Perkins Creative</p>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+  <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+  <!-- foot:end -->
+  <noscript><p class="noscript">The programme and the booking forms need JavaScript. You can also write to hello@besia.co.</p></noscript>
+</body>
+</html>

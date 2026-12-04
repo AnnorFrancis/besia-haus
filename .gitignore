@@ -1,0 +1,7 @@
+.codex-*.txt
+node_modules/
+# private to Perkins Creative: the proposal deck, the answer sheet and build notes stay off the public repo
+deck/
+BRIEF-*.md
+Present.cmd
+.claude/
