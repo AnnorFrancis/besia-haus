@@ -100,7 +100,7 @@
       '<span class="label" style="color:var(--brass-lit);position:relative">A social house · Cantonments, Accra</span>' +
       '<h1 class="mast rise" style="margin-top:14px">' + 'BĒSIA'.split('').map(function (c, i) { return '<span style="--i:' + i + '">' + c + '</span>'; }).join('') + '<br>' +
       'HAUS'.split('').map(function (c, i) { return '<span class="b" style="--i:' + (i + 5) + '">' + c + '</span>'; }).join('') + '</h1>' +
-      '<p style="margin-top:14px;color:#D8D1C2">Your key to the house: tickets, tables, classes and appointments in one place.</p>' +
+      '<p style="margin-top:14px;color:#D8D1C2">Tickets, tables, classes and appointments. One place.</p>' +
       '<div class="auth">' +
       '<button class="btn btn--ivory" data-act="social" data-via="Apple">Continue with Apple</button>' +
       '<button class="btn btn--glass" data-act="social" data-via="Google">Continue with Google</button>' +
@@ -231,7 +231,7 @@
   };
 
   screens.beauty = function () {
-    return '<header class="b-hero"><div><span class="label">By appointment</span><h1 class="h-screen" style="margin-top:8px">Bēsia <b>Beauty</b></h1><p style="margin-top:10px;font-size:.92rem;color:var(--fg-2)">Still here, still by appointment. You ask, the team confirms.</p></div>' +
+    return '<header class="b-hero"><div><span class="label">By appointment</span><h1 class="h-screen" style="margin-top:8px">Bēsia <b>Beauty</b></h1><p style="margin-top:10px;font-size:.92rem;color:var(--fg-2)">By appointment. You ask, the team confirms.</p></div>' +
       '<img src="../assets/img/editorial-white-terracotta-sm.webp" alt="A guest in a white dress against a terracotta wall" width="581" height="720"></header>' +
       '<div class="sec-head"><h2>Choose a service</h2></div>' + H.beauty.map(function (s) {
         return '<button class="svc" data-act="beauty" data-id="' + s.id + '"><h3>' + esc(s.name) + '</h3><span class="from">From ' + F.money(s.from) + '<br><span class="muted" style="font-weight:500">' + (s.mins >= 120 ? (s.mins / 60) + ' hours' : s.mins + ' min') + '</span></span><p>' + esc(s.line) + '</p>' + (s.consult ? '<span class="pill pill--brass">Consultation first</span>' : '') + '</button>';
@@ -256,7 +256,7 @@
 
   screens.profile = function () {
     var p = profile();
-    if (!p) return '<header class="pad"><span class="label">Profile</span><h1 class="h-screen" style="margin-top:8px">You are a <b>guest</b></h1><p style="margin-top:10px;color:var(--fg-2)">You can book without an account. Create one to keep tickets, saved evenings and preferences together.</p></header><div class="actions"><button class="btn btn--block" data-act="signout">Create an account</button></div>' + demoFoot();
+    if (!p) return '<header class="pad"><span class="label">Profile</span><h1 class="h-screen" style="margin-top:8px">You are a <b>guest</b></h1><p style="margin-top:10px;color:var(--fg-2)">Book without an account. Create one to keep your tickets and saved evenings together.</p></header><div class="actions"><button class="btn btn--block" data-act="signout">Create an account</button></div>' + demoFoot();
     var n = p.notif, prefs = p.prefs || [];
     function sw(key, label, sub, locked) { return '<label class="item"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="switch"><input type="checkbox" data-act="notif" data-key="' + key + '"' + (locked || n[key] ? ' checked' : '') + (locked ? ' disabled' : '') + '><i></i></span></label>'; }
     return '<header class="pad row"><span class="avatar">' + esc(initials(p.name)) + '</span><span class="grow"><h1 style="font-size:1.4rem;font-weight:500;letter-spacing:-.01em">' + esc(p.name) + '</h1><p class="small">' + esc(p.email || p.phone || '') + ' · signed in with ' + esc(p.via || 'email') + '</p></span></header>' +
@@ -264,7 +264,7 @@
         var on = prefs.indexOf(c.id) > -1; return '<button class="chip' + (on ? ' is-on' : '') + '" data-act="pref" data-id="' + c.id + '" aria-pressed="' + on + '" style="--cat:' + c.colour + '"><span class="dot"></span>' + esc(c.short) + '</button>';
       }).join('') + '</div><p class="pad small" style="margin-top:10px">Discover shows more of what you choose here.</p>' +
       '<div class="sec-head"><h2>Notifications</h2></div><div class="group">' +
-      sw('booking', 'Booking updates', 'Confirmations and changes. Always on.', true) + sw('reminders', 'Reminders', 'The day before and two hours before.') + sw('waitlist', 'Waitlist alerts', 'The moment a place opens.') + sw('news', 'Haus news', 'New events and offers. Only if you say yes.') + '</div>' +
+      sw('booking', 'Booking updates', 'Confirmations and changes. Always on.', true) + sw('reminders', 'Reminders', 'The day before and two hours before.') + sw('waitlist', 'Waitlist alerts', 'The moment a place opens.') + sw('news', 'Haus news', 'New events. Only if you say yes.') + '</div>' +
       '<div class="sec-head"><h2>How we reach you</h2></div><div class="group">' + sw('push', 'Push notifications') + sw('whatsapp', 'WhatsApp') + sw('email', 'Email') + '</div>' +
       '<div class="sec-head"><h2>Account</h2></div><div class="group">' +
       '<button class="item" data-act="edit-profile"><span>My details<small>Name, mobile number, email</small></span>' + ic('chev') + '</button>' +
@@ -401,7 +401,7 @@
     if (!H.isOpen(ev)) return shell('Not on sale', '<div class="note note--stop">' + esc(H.availability(ev).text) + '. If you hold a ticket the team will be in touch.</div>', '<button class="btn btn--block" data-act="close-sheet">Close</button>');
 
     if (c.step === 'waitlist') {
-      body = '<p style="color:var(--fg-2)">' + esc(ev.title) + ' is full. Join the waitlist and we will message you the moment a place opens. You then have thirty minutes to claim it.</p>' +
+      body = '<p style="color:var(--fg-2)">' + esc(ev.title) + ' is full. Join the waitlist and we message you when a place opens. It is held for thirty minutes.</p>' +
         field('name', 'Your name', c.d.name, { ac: 'name' }) + field('phone', 'Mobile number', c.d.phone, { type: 'tel', mode: 'tel', ac: 'tel', ph: '024 000 0000', max: 16 });
       return shell('Join the waitlist', body, '<button class="btn btn--block" data-act="wl-join">Join the waitlist</button>');
     }
@@ -568,7 +568,7 @@
     },
     guest: function () { setGuest(true); go('home'); },
     signout: function () { S.setProfile(null); setGuest(false); location.hash = ''; render(); },
-    'delete': function () { simpleSheet({ kind: 'confirm', title: 'Delete my account', text: 'This removes your profile and preferences. Tickets you have already paid for stay valid and are sent to your email. Apple and Google both require every app to offer this.', yes: 'delete-yes', yesLabel: 'Delete' }, confirmSheet, 'Delete my account'); },
+    'delete': function () { simpleSheet({ kind: 'confirm', title: 'Delete my account', text: 'This removes your profile and preferences. Paid tickets stay valid and are sent to your email.', yes: 'delete-yes', yesLabel: 'Delete' }, confirmSheet, 'Delete my account'); },
     'delete-yes': function () { closeSheet(true); S.setProfile(null); setGuest(false); lsSet(INBOX, null); location.hash = ''; render(); toast('Account deleted'); },
     reset: function () { simpleSheet({ kind: 'confirm', title: 'Reset the demonstration', text: 'This clears every booking, request and saved evening made on this device, here and in the management system.', yes: 'reset-yes', yesLabel: 'Reset' }, confirmSheet, 'Reset'); },
     'reset-yes': function () { closeSheet(true); S.reset(); setGuest(false); try { localStorage.removeItem(INBOX); } catch (e) { /* ignore */ } location.hash = ''; render(); toast('Demonstration reset'); },

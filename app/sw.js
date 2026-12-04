@@ -2,7 +2,7 @@
    Pages, scripts and styles: network first, so a new release is never mixed
    with old code; the saved copy is used only when there is no signal.
    Fonts and pictures: saved copy first, because they do not change. */
-var VERSION = 'haus-app-v4';
+var VERSION = 'haus-app-v5';
 var SHELL = ['./', './index.html', './app.css', './app.js', './icon.svg', '../assets/css/haus.css', '../assets/js/haus-data.js', '../assets/js/qrcode.js',
   '../assets/fonts/montserrat-latin.woff2', '../assets/fonts/montserrat-latin-ext.woff2', '../assets/fonts/montserrat-macron.woff2', '../assets/img/editorial-white-terracotta-sm.webp',
   '../assets/img/haus/hero-salon-sm.webp', '../assets/img/haus/ev-harmattan-supper-sm.webp', '../assets/img/haus/ev-sound-bath-sm.webp', '../assets/img/haus/ev-slow-flow-sm.webp', '../assets/img/haus/ev-mat-pilates-sm.webp',

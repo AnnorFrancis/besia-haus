@@ -411,7 +411,7 @@
      ====================================================================== */
 
   var SECTIONS = [
-    { id: 'overview',  group: 'Tonight',   name: 'Overview',  line: 'The house right now: tonight, the numbers and what needs you.' },
+    { id: 'overview',  group: 'Tonight',   name: 'Overview',  line: 'Tonight, the numbers and what needs you.' },
     { id: 'bookings',  group: 'Tonight',   name: 'Bookings',  line: 'Every ticket and reservation, in one list.' },
     { id: 'door',      group: 'Tonight',   name: 'Door',      line: 'Check guests in on the night.' },
     { id: 'calendar',  group: 'Tonight',   name: 'Calendar',  line: 'Everything in the house, on one calendar.' },
@@ -945,7 +945,7 @@
         '</div>' +
         '<div class="grid grid--3">' +
           panel('Website and App', '<div id="ov-split"></div>', { line: 'Where bookings come from.' }) +
-          panel('Needs attention', '<div class="rows" id="ov-alerts"></div>', { line: 'The few things worth your time.' }) +
+          panel('Needs attention', '<div class="rows" id="ov-alerts"></div>', { line: 'What is waiting on the team.' }) +
           panel('Live activity', '<ol class="feed" id="ov-latest"></ol>', { line: 'Bookings, requests and what the team did.', aside: liveDot('Live') }) +
         '</div>' +
         panel('Coming up', '<div class="strip" id="ov-coming"></div>', { line: 'The next events and how full they are.' });
@@ -1204,7 +1204,7 @@
             '<h2 class="h3" id="cal-title" aria-live="polite"></h2></div>' +
             '<div class="seg" id="cal-mode" role="group" aria-label="Calendar view"></div></div>' +
           '<div id="cal-body"></div>' +
-          '<p class="small cal-note">Entries with a dashed edge are sample holds the public never sees. Google Calendar sync: on in the real build (one way, house to Google).</p>' +
+          '<p class="small cal-note">A dashed edge is a held date. Guests never see it. In the real build, confirmed dates also go to Google Calendar.</p>' +
         '</section>' +
         '<div class="cal-side">' +
           panel('Clashes', '<div class="rows" id="cal-clashes"></div>', { line: 'Two things in one room at one time.' }) +
@@ -1525,7 +1525,7 @@
   }
   function enquiryPane() {
     if (state.en.tab === 'appointments') return '<div class="cards" id="en-appts"></div>';
-    return '<p class="callout">Nothing is confirmed until it reaches Confirmed. The house is the only one who confirms a booking.</p>' +
+    return '<p class="callout">A booking is final only at Confirmed. Only the house confirms.</p>' +
       '<div class="step-pick" id="en-steps"></div>' +
       '<div class="board" id="en-board" tabindex="0" role="group" aria-label="Enquiry pipeline, scroll sideways for more steps"></div>';
   }
@@ -1598,7 +1598,7 @@
           '<input type="text" id="door-code" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="BESIAHAUS|reference|event|guests"></label>' +
           '<button type="submit" class="btn btn--sm">Check code</button></form>' +
           '<div id="door-result" role="status" aria-live="assertive"></div>' +
-          '<p class="small">On the night this is the phone camera. Codes are signed, so a screenshot of someone else\'s ticket cannot be reused after the first scan.</p>' +
+          '<p class="small">On the night, this is the phone camera. A ticket works once, so a screenshot cannot be used twice.</p>' +
         '</section></div>' +
         '<section class="panel panel--list">' +
           '<div class="toolbar toolbar--in"><label class="search"><span class="sr-only">Find a guest</span><input type="search" id="door-search" data-input="door-search" placeholder="Find a guest by name, phone or reference" autocomplete="off" value="' + esc(state.door.q) + '"></label>' +
@@ -1621,7 +1621,7 @@
         var arrived = expected.filter(function (b) { return b.checkedIn; }).reduce(function (n, b) { return n + guestsOf(b); }, 0);
         return '<div class="door-photo"><img src="' + eventPhoto(ev, false) + '" alt=""><span class="door-photo-name">' + esc(ev.title) + '</span></div><p class="counter"><span class="counter-num num">' + arrived + '</span><span class="counter-of">of ' + total + ' arrived</span></p>' +
           '<span class="bar bar--lg" style="--cat:' + catColour(ev.cat) + '" role="img" aria-label="' + arrived + ' of ' + total + ' guests have arrived"><span style="width:' + (total ? Math.round(arrived / total * 100) : 0) + '%"></span></span>' +
-          '<p class="small">' + esc(whenText(ev.start) + ' · ' + ev.room) + '. Guests on this list. The house has sold ' + soldOf(ev) + ' of ' + num(ev.capacity) + ' places; the demonstration holds the sample and live bookings only.</p>';
+          '<p class="small">' + esc(whenText(ev.start) + ' · ' + ev.room) + '. ' + soldOf(ev) + ' of ' + num(ev.capacity) + ' places sold.</p>';
       });
       region('door-result', function () {
         var r = state.door.result;
@@ -1767,10 +1767,10 @@
   /* ------------------------------------------------------------ Messages */
   var CHANNELS = [['app', 'App notification'], ['whatsapp', 'WhatsApp'], ['email', 'Email']];
   var TEMPLATES = [
-    { id: 'doors',  label: 'Doors open soon',      title: 'Doors open at eight',        body: 'We are almost ready for you. Doors open at eight and the terrace bar from seven. Have your ticket open in the app when you arrive.' },
-    { id: 'few',    label: 'A few places left',    title: 'A few places left',          body: 'There are only a few places left for this one. If you were thinking about it, now is the time.' },
-    { id: 'thanks', label: 'Thank you for coming', title: 'Thank you for coming',       body: 'Thank you for spending the evening with us. Tell us how it was, and look out for the next date.' },
-    { id: 'new',    label: 'New this week',        title: 'New at the house this week', body: 'A new date has just gone on sale. Open the programme to see it before the places go.' },
+    { id: 'doors',  label: 'Doors open soon',      title: 'Doors open at eight',        body: 'We are almost ready for you. Doors open at eight, the terrace bar at seven. Please have your ticket open when you arrive.' },
+    { id: 'few',    label: 'A few places left',    title: 'A few places left',          body: 'A few places are left for this evening. You can book in the app.' },
+    { id: 'thanks', label: 'Thank you for coming', title: 'Thank you for coming',       body: 'Thank you for spending the evening with us. Tell us how it was.' },
+    { id: 'new',    label: 'New this week',        title: 'New at the house this week', body: 'A new date is on the programme. Open the app to see it.' },
     { id: 'place',  label: 'A place has opened',   title: 'A place has opened',         body: 'A place is free for the event you are waiting for. It is held for you for 30 minutes.' }
   ];
   /* Who a message reaches. value: all · segment:<id> · event:<id> · wait:<id> */
@@ -2016,11 +2016,11 @@
   VIEWS.money = {
     shell: function () {
       return '<div class="kpis kpis--four" id="mo-tiles"></div>' +
-        '<section class="panel panel--list"><header class="panel-head"><div><h2 class="panel-title">By event, with the partner split</h2><p class="small">Bookings held in this demonstration. Partner terms are samples.</p></div>' +
+        '<section class="panel panel--list"><header class="panel-head"><div><h2 class="panel-title">Sales by event</h2><p class="small">Bookings held in this demonstration. Partner terms are samples.</p></div>' +
           '<button type="button" class="btn btn--sm btn--line" data-act="mo-export">Export</button></header><div id="mo-table"></div></section>' +
         '<div class="grid grid--2">' +
           panel('Payouts', '<div class="rows" id="mo-payouts"></div>', { line: 'Paystack pays the house every Monday.', aside: pill('Sample history', 'warn') }) +
-          panel('Promo codes and discounts', '<div id="mo-promos"></div>', { line: 'What the codes have cost so far.' }) +
+          panel('Promo codes', '<div id="mo-promos"></div>', { line: 'What the codes have cost so far.' }) +
         '</div>' +
         '<p class="small aside-line">Fees are an estimate at 1.95 percent of sales. The real figures come from the Paystack statement.</p>';
     },
@@ -2070,7 +2070,7 @@
       return '<div class="kpis kpis--four" id="in-tiles"></div>' +
         '<div class="grid grid--2">' +
           panel('Sales by category', '<div id="in-cat"></div>', { line: 'The bookings held in this demonstration.' }) +
-          panel('Sales by weekday', '<div id="in-dow"></div><p class="chart-note">Four weeks of sample history, with live bookings on top.</p>', { line: 'The days that carry the house.' }) +
+          panel('Sales by weekday', '<div id="in-dow"></div><p class="chart-note">Four weeks of sample history, with live bookings on top.</p>', { line: 'Which days sell the most.' }) +
           panel('Fill rate by event', '<div id="in-fill"></div>', { line: 'Places sold against capacity, for events on sale.' }) +
           panel('Where bookings come from', '<div id="in-channel"></div>', { line: 'The website, the app and the team.' }) +
         '</div>' +
