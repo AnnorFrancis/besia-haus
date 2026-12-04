@@ -9,9 +9,11 @@
   <meta name="theme-color" content="#F4EDE0">
   <link rel="stylesheet" href="assets/css/haus.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/cine.css">
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.HAUS_SITE_READY)document.documentElement.classList.remove('js')},2500)</script>
   <script src="assets/js/haus-data.js" defer></script>
   <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/cine.js" defer></script>
 </head>
 <body id="top" data-page="whats-on">
   <a class="skip" href="#main">Skip to content</a>
@@ -59,28 +61,56 @@
   <!-- nav:end -->
   <main id="main" tabindex="-1">
 
-    <section class="page-head" data-ground="ivory" aria-labelledby="cal-title">
-      <div class="wrap">
-        <span class="macron reveal"></span>
+    <!-- Hero: a slideshow of what is coming up. The script swaps in the live events. -->
+    <section class="cine cine--page" id="cal-hero" data-ground="night" data-slides="ev-night-salon-04|ev-harmattan-supper|ev-sound-bath|ev-clay-and-wine|ev-listening-room" data-captions="Night Salon|The Long Table|Sunday Sound Bath|Clay and Wine|The Listening Room" aria-labelledby="cal-title">
+      <div class="wrap cine__content">
         <p class="label reveal">What's On</p>
-        <h1 class="display reveal" id="cal-title" style="--i:1">The calendar</h1>
-        <p class="deck reveal" style="--i:2">Everything on at the house, kept current. Choose a day, or the kind of evening you are after.</p>
+        <h1 class="cine__title reveal" id="cal-title" style="--i:1">Find your <b>evening.</b></h1>
+        <p class="deck reveal" style="--i:2">Supper clubs, music, wellness, workshops and talks. Everything on at the house, always up to date.</p>
+        <div class="btn-row reveal" style="--i:3">
+          <a class="btn btn--brass" href="#calendar">See what is on</a>
+          <a class="link-arrow" href="space.html#hire">Hire the house</a>
+        </div>
       </div>
     </section>
 
-    <section class="cal" data-ground="ivory" aria-label="Events">
-      <!-- Sticky under the navigation while the results scroll. -->
-      <div class="datebar glass glass--light">
-        <div class="datebar__scroll" id="date-strip" role="group" aria-label="Choose a day"></div>
+    <section class="cal" id="calendar" data-ground="ivory" aria-label="Events">
+      <!-- Stays under the navigation while the results scroll. On a phone each row scrolls sideways. -->
+      <div class="filterbar glass glass--light" id="filterbar">
+        <div class="filterbar__row" id="cat-chips" role="group" aria-label="Kind of event"></div>
+        <div class="filterbar__row">
+          <div class="seg" id="when-seg" role="group" aria-label="When">
+            <button type="button" data-when="all" aria-pressed="true">All dates</button>
+            <button type="button" data-when="week" aria-pressed="false">This week</button>
+            <button type="button" data-when="month" aria-pressed="false">This month</button>
+          </div>
+          <button class="chip chip--toggle" id="only-open" type="button" aria-pressed="false">Only available</button>
+          <div class="seg seg--view" id="view-seg" role="group" aria-label="Layout">
+            <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Grid</span></button>
+            <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>List</span></button>
+            <button type="button" data-view="calendar" aria-pressed="false" aria-label="Calendar view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16v13H4zM4 10.5h16M8 4v4M16 4v4"/></svg><span>Calendar</span></button>
+          </div>
+        </div>
       </div>
 
       <div class="wrap">
-        <div class="filters">
-          <div class="filters__cats" id="cat-chips" role="group" aria-label="Kind of event"></div>
-          <button class="chip chip--toggle" id="only-open" type="button" aria-pressed="false">Only available</button>
-        </div>
+        <div id="cal-feature" hidden></div>
         <p class="cal__count" id="cal-count" aria-live="polite" aria-atomic="true"></p>
         <div id="cal-results"></div>
+      </div>
+    </section>
+
+    <!-- A way on for anyone who did not find their evening. -->
+    <section class="band-photo" data-ground="night" data-bg="mood-cheers" aria-labelledby="cal-band-title">
+      <div class="wrap">
+        <span class="macron reveal"></span>
+        <p class="label reveal">Your own evening</p>
+        <h2 class="h2 reveal" id="cal-band-title" style="--i:1">Not on the calendar yet? <b>Make it yours.</b></h2>
+        <p class="deck reveal" style="--i:2">Hire a room for a dinner, a launch or a birthday. Or bring us an idea and we will host it together.</p>
+        <div class="btn-row reveal" style="--i:3">
+          <a class="btn btn--brass" href="space.html#hire">Hire the house</a>
+          <a class="btn btn--glass" href="partners.html">Partner with us</a>
+        </div>
       </div>
     </section>
 

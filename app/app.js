@@ -52,6 +52,11 @@
   var bannerTimer = null;
   function notify(title, body, route) {
     var list = inbox(); list.unshift({ t: Date.now(), title: title, body: body, route: route || 'inbox', read: false }); lsSet(INBOX, list.slice(0, 30));
+    showBanner(title, body, route);
+  }
+  /* The banner alone: used for the app's own news and for a message the
+     team sends from the dashboard, which the shared store has already saved. */
+  function showBanner(title, body, route) {
     var old = $('.banner', overlay); if (old) old.remove();
     var b = document.createElement('button'); b.className = 'banner'; b.type = 'button'; b.setAttribute('data-go', route || 'inbox');
     b.innerHTML = '<i>BH</i><div><h3><span>Bēsia Haus</span><small>now</small></h3><p>' + esc(title) + ' · ' + esc(body) + '</p></div>';
@@ -387,7 +392,7 @@
     if (ev.kind === 'ticket') ev.tickets.forEach(function (t) { var q = c.qty[t.id] || 0; if (q) { lines.push({ id: t.id, name: t.name, qty: q, price: t.price }); seats += q * (t.seats || 1); tix += q * t.price; units += q; } });
     else if (c.unlocked && (ev.kind !== 'reservation' || c.slot)) { var t0 = ev.tickets[0]; lines.push({ id: t0.id, name: t0.name, qty: c.guests, price: t0.price }); seats = units = c.guests; tix = c.guests * t0.price; }
     var addons = [], add = 0; if (lines.length) ev.addons.forEach(function (a) { var q = c.addons[a.id] || 0; if (q) { addons.push({ id: a.id, name: a.name, qty: q, price: a.price }); add += q * a.price; } });
-    var disc = c.promo && tix > 0 ? Math.round(tix * 0.1) : 0;
+    var disc = c.promo && tix > 0 ? S.discount(c.promo, tix) : 0;
     return { lines: lines, addons: addons, seats: seats, units: units, tix: tix, add: add, disc: disc, total: tix + add - disc };
   }
   function bookingSheet() {
@@ -430,7 +435,7 @@
       if (ev.addons.length) body += '<div class="block"><h2>Add to your evening</h2>' + ev.addons.map(function (a) {
         var q = c.addons[a.id] || 0; return '<div class="line"><span><h3>' + esc(a.name) + '</h3><span class="amt">' + F.money(a.price) + '</span></span>' + stepper('addons', a.id, q, k.lines.length > 0 && q < Math.max(1, k.seats)) + '</div>';
       }).join('') + '</div>';
-      if (k.tix > 0) body += '<div class="promo"><input name="code" value="' + esc(c.code) + '" maxlength="12" placeholder="Promo code" aria-label="Promo code" autocomplete="off"' + (c.promo ? ' disabled' : '') + '><button class="btn btn--ghost btn--sm" data-act="promo"' + (c.promo ? ' disabled' : '') + '>Apply</button></div>' + (c.promoMsg ? '<p class="promo-msg ' + (c.promo ? 'ok' : 'bad') + '" role="status">' + esc(c.promoMsg) + '</p>' : '');
+      if (k.tix > 0) body += '<div class="promo"><input name="code" value="' + esc(c.code) + '" maxlength="16" placeholder="Promo code" aria-label="Promo code" autocomplete="off"' + (c.promo ? ' disabled' : '') + '><button class="btn btn--ghost btn--sm" data-act="promo"' + (c.promo ? ' disabled' : '') + '>Apply</button></div>' + (c.promoMsg ? '<p class="promo-msg ' + (c.promo ? 'ok' : 'bad') + '" role="status">' + esc(c.promoMsg) + '</p>' : '');
       if (k.lines.length) body += summary(k);
       foot = '<button class="btn btn--block" data-act="to-details"' + (k.lines.length ? '' : ' disabled') + '>' + (k.lines.length ? (k.total ? 'Continue · ' + F.money(k.total) : 'Continue · free') : ev.kind === 'reservation' ? 'Choose a sitting' : 'Choose your tickets') + '</button>';
       return shell(esc(ev.title), body, foot, 1);
@@ -486,16 +491,27 @@
     if (c.d.email && !emailOk(c.d.email)) e.email = 'That email does not look right.';
     c.errors = e; return !Object.keys(e).length;
   }
+  /* Promo codes are made by the team in the dashboard and shared with the website. HAUS10 is the standing sample. */
+  function promoFor(code) {
+    var hit = null; try { hit = S.findPromo(code); } catch (err) { }
+    if (!hit && code === 'HAUS10') hit = { code: 'HAUS10', kind: 'percent', value: 10 };
+    if (!hit) return null;
+    var value = Math.max(0, Number(hit.value) || 0);
+    return value ? { code: String(hit.code), kind: hit.kind === 'percent' ? 'percent' : 'amount', value: value } : null;
+  }
   function firstBad() { var f = sheet && $('.field.is-bad input, .field.is-bad textarea', sheet.el); if (f) f.focus(); }
   function finishBooking() {
     var c = cart; if (!c || c.busy) return; var k = calc(c), ev = c.ev;
     if (!k.lines.length || k.seats > H.spacesLeft(ev) || !H.isOpen(ev)) { c.step = 'choose'; refreshSheet(); toast('Availability changed. Please check your choice.'); return; }
+    // A code the team has paused or removed since it was applied no longer counts: show the full price first.
+    if (c.promo && !promoFor(c.promo.code)) { c.promo = false; c.promoMsg = 'That code has ended, so the full price applies.'; c.step = 'choose'; refreshSheet(); toast('That promo code has ended.'); return; }
     c.busy = true; c.step = 'paying'; refreshSheet();
     setTimeout(function () {
       if (cart !== c) return;         // the sheet was closed while "paying": nothing is recorded
       var slot = ev.slots ? ev.slots.filter(function (s) { return s.id === c.slot; })[0] : null;
       c.booking = S.addBooking({ eventId: ev.id, lines: k.lines, addons: k.addons, slot: c.slot, slotLabel: slot ? slot.time : null, total: k.total, name: c.d.name, phone: c.d.phone, email: c.d.email,
-        pay: k.total ? c.method : 'free', network: k.total && c.method === 'momo' ? c.network : null, source: 'App', notes: clean(c.notes, 240), consent: !!c.d.news, promo: c.promo ? 'HAUS10' : null });
+        pay: k.total ? c.method : 'free', network: k.total && c.method === 'momo' ? c.network : null, source: 'App', notes: clean(c.notes, 240), consent: !!c.d.news, promo: c.promo ? c.promo.code : null, discount: k.disc || 0 });
+      if (c.promo && k.disc) { try { S.usePromo(c.promo.code); } catch (err) { } }
       c.step = 'done'; c.busy = false; refreshSheet(); confetti(); render(true);
       var title = ev.kind === 'reservation' ? 'Table reserved' : 'Ticket ready';
       setTimeout(function () { notify(title, ev.title + ', ' + F.dayShort(ev.start) + ' at ' + (slot ? slot.time : F.time(ev.start)) + '. Your QR is in Tickets.', 'ticket/' + c.booking.ref); }, 2400);
@@ -582,7 +598,13 @@
       refreshSheet('[data-act="step"][data-key="' + key + '"][data-id="' + id + '"][data-d="' + d + '"]:not([disabled])');
     },
     slot: function (t) { readFields(); cart.slot = t.getAttribute('data-id'); cart.guests = Math.min(cart.guests, Math.max(1, guestMax(cart))); refreshSheet(); },
-    promo: function () { readFields(); var c = cart, v = clean(c.code, 12).toUpperCase(); if (!v) { c.promoMsg = 'Enter a code first.'; } else if (v === 'HAUS10') { c.promo = true; c.code = v; c.promoMsg = 'Ten percent off your tickets.'; } else { c.promoMsg = 'That code is not valid.'; } refreshSheet(); },
+    promo: function () {
+      readFields(); var c = cart, v = clean(c.code, 16).toUpperCase().replace(/[^A-Z0-9]/g, ''), hit = v ? promoFor(v) : null;
+      if (!v) { c.promoMsg = 'Enter a code first.'; }
+      else if (hit) { c.promo = hit; c.code = hit.code; c.promoMsg = (hit.kind === 'percent' ? hit.value + ' percent' : F.money(hit.value)) + ' off your tickets.'; }
+      else { c.promoMsg = 'That code is not valid.'; }
+      refreshSheet();
+    },
     invite: function () {
       readFields(); var c = cart; if (Date.now() < c.lockedUntil) return;
       if (clean(c.code, 12).toUpperCase() === String(c.ev.inviteCode).toUpperCase()) { c.unlocked = true; c.code = ''; c.errors = {}; refreshSheet(); toast('Welcome. Your invitation is confirmed.'); return; }
@@ -675,5 +697,19 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(function () { /* the app works without it */ });
 
   window.addEventListener('hashchange', function () { render(); });
+  /* One management system: a message sent from the team dashboard appears
+     here at once, and anything the team publishes or changes redraws the
+     screen the guest is on (never while a sheet or checkout is open). */
+  var LIVE_SCREENS = { home: 1, 'whats-on': 1, inbox: 1, saved: 1 };
+  H.store.on(function (msg, remote) {
+    if (!remote || !msg) return;
+    try {
+      if (msg.key === INBOX && msg.what && msg.what.type === 'inbox') { showBanner(clean(msg.what.title, 80), clean(msg.what.body, 240), 'inbox'); }
+      if (msg.key === INBOX || msg.key === 'haus.events.v1' || msg.key === 'haus.eventState.v1' || msg.key === 'haus.site.v1') {
+        var name = (location.hash.replace(/^#\//, '').split('/')[0]) || 'home';
+        if (LIVE_SCREENS[name] && !sheet) render(true);
+      }
+    } catch (err) { /* a live update must never break the app */ }
+  });
   online(); render();
 })();

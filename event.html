@@ -9,10 +9,12 @@
   <meta name="theme-color" content="#F4EDE0">
   <link rel="stylesheet" href="assets/css/haus.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/cine.css">
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.HAUS_SITE_READY)document.documentElement.classList.remove('js')},2500)</script>
   <script src="assets/js/qrcode.js" defer></script>
   <script src="assets/js/haus-data.js" defer></script>
   <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/cine.js" defer></script>
 </head>
 <body id="top" data-page="event">
   <a class="skip" href="#main">Skip to content</a>
@@ -60,17 +62,25 @@
   <!-- nav:end -->
   <main id="main" tabindex="-1">
 
+    <!-- Hero: the event's own photograph. The script fills it from ?id= and then shows it. -->
+    <section class="cine cine--page cine--event" id="event-hero" data-ground="night" data-slides="hero-night" aria-label="This event" hidden>
+      <div class="wrap cine__content" id="event-hero-content"></div>
+    </section>
+
     <section class="ev" data-ground="ivory">
       <!-- The script fills this from ?id=. -->
       <div class="wrap" id="event-view" hidden></div>
 
       <!-- Shown when the id is missing or unknown, or if the script cannot run. -->
       <div class="wrap" id="event-missing" hidden>
-        <div class="empty">
-          <span class="macron"></span>
-          <h1 class="display">This event is no longer listed</h1>
-          <p>It may have passed, or the link may be an old one. The calendar has everything that is on at the house now.</p>
-          <a class="btn" href="whats-on.html">Back to What's On</a>
+        <div class="empty empty--photo">
+          <figure class="frame frame--wide"><img src="assets/img/haus/mood-dusk-sm.webp" alt="" width="760" height="507" loading="lazy" decoding="async"></figure>
+          <div>
+            <span class="macron"></span>
+            <h1 class="h2">This event is no longer listed</h1>
+            <p>It may have passed, or the link may be an old one. The calendar has everything that is on at the house now.</p>
+            <a class="btn" href="whats-on.html">Back to What's On</a>
+          </div>
         </div>
       </div>
     </section>
@@ -80,11 +90,11 @@
         <div>
           <span class="macron"></span>
           <p class="label">Stay a little longer</p>
-          <h2 class="h2" id="more-title">More at the house</h2>
+          <h2 class="h2" id="more-title">More like this</h2>
         </div>
         <a class="link-arrow" href="whats-on.html">The full calendar</a>
       </div>
-      <div class="rail" id="more-rail" role="region" aria-label="More events" tabindex="0"></div>
+      <div class="rail" id="more-rail" role="region" aria-label="More events like this" tabindex="0"></div>
     </section>
 
   </main>

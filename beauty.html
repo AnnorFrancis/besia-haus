@@ -9,9 +9,11 @@
   <meta name="theme-color" content="#E9C6B6">
   <link rel="stylesheet" href="assets/css/haus.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/cine.css">
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.HAUS_SITE_READY)document.documentElement.classList.remove('js')},2500)</script>
   <script src="assets/js/haus-data.js" defer></script>
   <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/cine.js" defer></script>
 </head>
 <body id="top" data-page="beauty">
   <a class="skip" href="#main">Skip to content</a>
@@ -59,34 +61,53 @@
   <!-- nav:end -->
   <main id="main" tabindex="-1">
 
-    <!-- Hero -->
-    <section class="page-hero" data-ground="blush" aria-labelledby="beauty-title">
-      <div class="wrap split split--wide-left">
-        <div class="split__copy">
-          <span class="macron reveal"></span>
-          <p class="label reveal">By appointment</p>
-          <h1 class="display reveal" id="beauty-title" style="--i:1">Bēsia Beauty</h1>
-          <p class="deck reveal" style="--i:2">The studio the house grew from. Extensions, treatments, lashes and styling, one guest at a time.</p>
-          <p class="deck reveal" style="--i:3;margin-top:10px">You ask for a day, the team confirms it.</p>
-          <div class="btn-row reveal" style="--i:4">
-            <a class="btn" href="#request">Request an appointment</a>
-            <a class="link-arrow" href="#services">See the services</a>
-          </div>
+    <!-- Hero: the studio -->
+    <section class="cine cine--page" data-ground="night" data-slides="studio-logo-wall-2|studio-lounge|studio-mirror-chair" data-captions="The Bēsia studio wall|The lounge|The chair" aria-labelledby="beauty-title">
+      <div class="wrap cine__content">
+        <p class="label reveal">By appointment</p>
+        <h1 class="cine__title reveal" id="beauty-title" style="--i:1">Bēsia <b>Beauty</b></h1>
+        <p class="deck reveal" style="--i:2">The studio the house grew from. Extensions, treatments, lashes and styling, one guest at a time. You ask for a day and the team confirms it.</p>
+        <div class="btn-row reveal" style="--i:3">
+          <a class="btn btn--brass" href="#request">Request an appointment</a>
+          <a class="link-arrow" href="#services">See the services</a>
         </div>
-        <figure class="arch reveal" style="--i:2">
-          <img src="assets/img/editorial-white-terracotta.webp" srcset="assets/img/editorial-white-terracotta-sm.webp 581w, assets/img/editorial-white-terracotta.webp 1032w" sizes="(min-width: 900px) 34vw, 88vw" alt="A woman in a white ruffled dress, in profile against a terracotta backdrop" width="1032" height="1280" fetchpriority="high" decoding="async">
-        </figure>
       </div>
     </section>
 
-    <!-- Services -->
+    <!-- The founder -->
+    <section class="section" id="founder" data-ground="paper" aria-labelledby="founder-title">
+      <div class="wrap split">
+        <div class="duo reveal">
+          <figure class="frame frame--arch">
+            <img src="assets/img/haus/founder-welcome.webp" srcset="assets/img/haus/founder-welcome-sm.webp 408w, assets/img/haus/founder-welcome.webp 906w" sizes="(min-width: 900px) 32vw, 78vw" alt="The founder smiling in the studio, in a sleeveless cream top" width="906" height="1600" loading="lazy" decoding="async">
+          </figure>
+          <figure class="frame frame--film duo__film">
+            <video class="film" muted loop playsinline preload="none" poster="assets/video/founder-arrives-poster.webp" data-src="assets/video/founder-arrives.mp4" data-src-sm="assets/video/founder-arrives-480.mp4" aria-label="A short film of the founder arriving at the studio"></video>
+          </figure>
+        </div>
+        <div class="split__copy">
+          <span class="macron reveal"></span>
+          <p class="label reveal">Where it began</p>
+          <h2 class="h2 reveal" id="founder-title" style="--i:1">The studio <b>the house grew from.</b></h2>
+          <p class="deck reveal" style="--i:2">Bēsia began with beauty. Before the suppers and the music there was the studio, and it still sets the tone for the whole house: calm, personal and done properly.</p>
+          <p class="deck reveal" style="--i:3">Every appointment is looked after one guest at a time. Nobody is rushed, and nobody is kept waiting.</p>
+          <div class="btn-row reveal" style="--i:4">
+            <a class="btn" href="#request">Request an appointment</a>
+            <a class="link-arrow" href="https://www.instagram.com/besia.hq/" target="_blank" rel="noopener noreferrer">See the studio on Instagram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services: drawn by the script from the studio price list -->
     <section class="section" id="services" data-ground="ivory" aria-labelledby="svc-title">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
             <span class="macron"></span>
             <p class="label">Services</p>
-            <h2 class="h2" id="svc-title">What the studio does.</h2>
+            <h2 class="h2" id="svc-title">What the <b>studio does.</b></h2>
+            <p class="deck">Four services, each with a starting price. Your final price is confirmed before you book.</p>
           </div>
         </div>
         <div class="svc-grid" id="svc-grid"></div>
@@ -94,13 +115,13 @@
     </section>
 
     <!-- How it works -->
-    <section class="section" data-ground="paper" aria-labelledby="how-title">
+    <section class="section" data-ground="moss" aria-labelledby="how-title">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
             <span class="macron"></span>
             <p class="label">How it works</p>
-            <h2 class="h2" id="how-title">Three steps, no surprises.</h2>
+            <h2 class="h2" id="how-title">Three steps, <b>no surprises.</b></h2>
           </div>
         </div>
         <ol class="steps">
@@ -120,16 +141,60 @@
       </div>
     </section>
 
-    <!-- Request form -->
-    <section class="section" id="request" data-ground="blush" aria-labelledby="req-title">
+    <!-- From the studio: her photographs and the mirror film -->
+    <section class="section" data-ground="paper" aria-labelledby="gallery-title">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
             <span class="macron"></span>
-            <p class="label">Request an appointment</p>
-            <h2 class="h2" id="req-title">Tell us what you would like.</h2>
-            <p class="deck">This is a request, not a booking. The team replies to confirm a time.</p>
+            <p class="label">From the studio</p>
+            <h2 class="h2" id="gallery-title">Real guests, <b>real results.</b></h2>
           </div>
+        </div>
+        <div class="gallery">
+          <figure class="frame frame--arch reveal" style="--i:0">
+            <img src="assets/img/haus/studio-logo-wall-1.webp" srcset="assets/img/haus/studio-logo-wall-1-sm.webp 405w, assets/img/haus/studio-logo-wall-1.webp 900w" sizes="(min-width: 900px) 22vw, 44vw" alt="Long honey blonde waves, in front of the wooden Bēsia studio wall" width="900" height="1600" loading="lazy" decoding="async">
+          </figure>
+          <figure class="frame frame--arch reveal" style="--i:1">
+            <video class="film" muted loop playsinline preload="none" poster="assets/video/hairclub-mirror-poster.webp" data-src="assets/video/hairclub-mirror.mp4" data-src-sm="assets/video/hairclub-mirror-480.mp4" aria-label="A short film from the mirror room of the studio"></video>
+          </figure>
+          <figure class="frame frame--arch reveal" style="--i:2">
+            <img src="assets/img/haus/studio-mirror-chair.webp" srcset="assets/img/haus/studio-mirror-chair-sm.webp 581w, assets/img/haus/studio-mirror-chair.webp 1290w" sizes="(min-width: 900px) 22vw, 44vw" alt="Long dark curls, seated in the studio chair beside a tall silver mirror" width="1290" height="1600" loading="lazy" decoding="async">
+          </figure>
+          <figure class="frame frame--arch reveal" style="--i:3">
+            <img src="assets/img/haus/studio-logo-wall-3.webp" srcset="assets/img/haus/studio-logo-wall-3-sm.webp 540w, assets/img/haus/studio-logo-wall-3.webp 1200w" sizes="(min-width: 900px) 22vw, 44vw" alt="A portrait with long golden brown hair, under the Bēsia sign" width="1200" height="1600" loading="lazy" decoding="async">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- A pause before the form -->
+    <section class="band-photo" data-ground="night" data-bg="studio-lounge" aria-labelledby="visit-title">
+      <div class="wrap">
+        <span class="macron reveal"></span>
+        <p class="label reveal">Your visit</p>
+        <h2 class="h2 reveal" id="visit-title" style="--i:1">One guest at a time, <b>never rushed.</b></h2>
+        <p class="deck reveal" style="--i:2">The studio is open Monday to Saturday, by appointment only. Specialist services start with a consultation, so the result suits you.</p>
+        <div class="btn-row reveal" style="--i:3">
+          <a class="btn btn--brass" href="#request">Request an appointment</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Request form -->
+    <section class="section" id="request" data-ground="blush" aria-labelledby="req-title">
+      <div class="wrap formwrap">
+        <div class="formwrap__intro reveal">
+          <span class="macron"></span>
+          <p class="label">Request an appointment</p>
+          <h2 class="h2" id="req-title">Tell us what <b>you would like.</b></h2>
+          <p class="deck">This is a request, not a booking. The team replies to confirm a time.</p>
+          <ul class="points">
+            <li>Open Monday to Saturday</li>
+            <li>Specialist services start with a consultation</li>
+            <li>A deposit holds your appointment</li>
+          </ul>
+          <figure class="frame frame--tall"><img src="assets/img/haus/studio-lounge-sm.webp" alt="A guest with soft brown waves looking over her shoulder in the studio lounge" width="588" height="720" loading="lazy" decoding="async"></figure>
         </div>
 
         <div class="formcard glass glass--light reveal">
@@ -224,21 +289,6 @@
             </div>
           </form>
         </div>
-      </div>
-    </section>
-
-    <!-- Gallery -->
-    <section class="section section--tight" data-ground="ivory" aria-label="From the studio">
-      <div class="wrap gallery">
-        <figure class="arch reveal" style="--i:0">
-          <img src="assets/img/cover-afro-crown.webp" srcset="assets/img/cover-afro-crown-sm.webp 480w, assets/img/cover-afro-crown.webp 854w" sizes="(min-width: 900px) 28vw, 31vw" alt="A portrait of a woman with a full, rounded afro" width="854" height="1280" loading="lazy" decoding="async">
-        </figure>
-        <figure class="arch reveal" style="--i:1">
-          <img src="assets/img/look-consultation.webp" srcset="assets/img/look-consultation-sm.webp 480w, assets/img/look-consultation.webp 854w" sizes="(min-width: 900px) 28vw, 31vw" alt="A stylist taking notes beside a seated guest during a consultation" width="854" height="1280" loading="lazy" decoding="async">
-        </figure>
-        <figure class="arch reveal" style="--i:2">
-          <img src="assets/img/editorial-curls-sky.webp" srcset="assets/img/editorial-curls-sky-sm.webp 480w, assets/img/editorial-curls-sky.webp 854w" sizes="(min-width: 900px) 28vw, 31vw" alt="Loose dark curls against a deep blue sky" width="854" height="1280" loading="lazy" decoding="async">
-        </figure>
       </div>
     </section>
 

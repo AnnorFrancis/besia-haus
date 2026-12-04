@@ -9,9 +9,11 @@
   <meta name="theme-color" content="#2E3A26">
   <link rel="stylesheet" href="assets/css/haus.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/cine.css">
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.HAUS_SITE_READY)document.documentElement.classList.remove('js')},2500)</script>
   <script src="assets/js/haus-data.js" defer></script>
   <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/cine.js" defer></script>
 </head>
 <body id="top" data-page="partners">
   <a class="skip" href="#main">Skip to content</a>
@@ -60,69 +62,121 @@
   <main id="main" tabindex="-1">
 
     <!-- Hero -->
-    <section class="page-hero band" data-ground="moss" aria-labelledby="partners-title">
-      <div class="wrap">
-        <span class="macron reveal"></span>
+    <section class="cine cine--page" data-ground="night" data-slides="mood-market|mood-jazz|cat-private" data-captions="Makers market|Night Salon|Private evenings" aria-labelledby="partners-title">
+      <div class="wrap cine__content">
         <p class="label reveal">An open house</p>
-        <h1 class="display reveal" id="partners-title" style="--i:1">Partner with us</h1>
-        <p class="deck reveal" style="--i:2">The house produces its own programme and also opens its rooms to partners: brands, kitchens, makers, teachers and artists. Whatever we make together, Bēsia Haus handles all the bookings, so guests buy in one place and you see every name on the list.</p>
-        <div class="btn-row reveal" style="--i:3;margin-top:36px">
+        <h1 class="cine__title reveal" id="partners-title" style="--i:1">Partner <b>with us</b></h1>
+        <p class="deck reveal" style="--i:2">Brands, kitchens, makers, teachers and artists are welcome here. Whatever we make together, Bēsia Haus handles all the bookings, so guests buy in one place and you see every name on the list.</p>
+        <div class="btn-row reveal" style="--i:3">
           <a class="btn btn--brass" href="#propose">Send a proposal</a>
           <a class="link-arrow" href="#ways">Ways to work together</a>
         </div>
       </div>
     </section>
 
-    <!-- Five ways -->
+    <!-- Five ways in, each on a photograph -->
     <section class="section" id="ways" data-ground="ivory" aria-labelledby="ways-title">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
             <span class="macron"></span>
             <p class="label">Five ways in</p>
-            <h2 class="h2" id="ways-title">Find the one that fits.</h2>
+            <h2 class="h2" id="ways-title">Find the one <b>that fits.</b></h2>
           </div>
         </div>
         <div class="ways">
           <article class="way reveal" style="--i:0">
-            <p class="label">01</p>
-            <h3 class="h3">Sponsorship</h3>
+            <img class="way__img" src="assets/img/haus/mood-jazz-sm.webp" srcset="assets/img/haus/mood-jazz-sm.webp 760w, assets/img/haus/mood-jazz.webp 1600w" sizes="(min-width: 640px) 46vw, 92vw" alt="" width="1600" height="1073" loading="lazy" decoding="async">
+            <p class="way__no">01</p>
+            <h3>Sponsorship</h3>
             <p>Put your name to a series or a single night. We agree what guests see, and report who came.</p>
           </article>
           <article class="way reveal" style="--i:1">
-            <p class="label">02</p>
-            <h3 class="h3">In kind</h3>
+            <img class="way__img" src="assets/img/haus/mood-cocktail-sm.webp" srcset="assets/img/haus/mood-cocktail-sm.webp 760w, assets/img/haus/mood-cocktail.webp 1600w" sizes="(min-width: 640px) 46vw, 92vw" alt="" width="1600" height="2400" loading="lazy" decoding="async">
+            <p class="way__no">02</p>
+            <h3>In kind</h3>
             <p>Supply what an evening needs: drinks, flowers, sound, print. Credit is given where guests will notice it.</p>
           </article>
           <article class="way reveal" style="--i:2">
-            <p class="label">03</p>
-            <h3 class="h3">Food and drink</h3>
+            <img class="way__img" src="assets/img/haus/mood-plate-sm.webp" alt="" width="760" height="760" loading="lazy" decoding="async">
+            <p class="way__no">03</p>
+            <h3>Food and drink</h3>
             <p>Chefs, bartenders and producers take the kitchen or the terrace bar. The house sells the seats.</p>
           </article>
           <article class="way reveal" style="--i:3">
-            <p class="label">04</p>
-            <h3 class="h3">Vendors and makers</h3>
+            <img class="way__img" src="assets/img/haus/mood-market-sm.webp" alt="" width="760" height="1140" loading="lazy" decoding="async">
+            <p class="way__no">04</p>
+            <h3>Vendors and makers</h3>
             <p>Take a table at a market or a pop up. You sell directly, by card or mobile money.</p>
           </article>
           <article class="way reveal" style="--i:4">
-            <p class="label">05</p>
-            <h3 class="h3">Creatives and facilitators</h3>
+            <img class="way__img" src="assets/img/haus/mood-paint-sm.webp" alt="" width="760" height="507" loading="lazy" decoding="async">
+            <p class="way__no">05</p>
+            <h3>Creatives and facilitators</h3>
             <p>Teach a class, lead a session or play a set. We agree a fee or a share of the door.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Proposal form -->
-    <section class="section" id="propose" data-ground="paper" aria-labelledby="propose-title">
+    <!-- How it works -->
+    <section class="section" data-ground="ink" aria-labelledby="steps-title">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
             <span class="macron"></span>
-            <p class="label">Proposals</p>
-            <h2 class="h2" id="propose-title">Tell us what you have in mind.</h2>
-            <p class="deck">One form for every kind of proposal. It adapts to what you choose first.</p>
+            <p class="label">How it works</p>
+            <h2 class="h2" id="steps-title">From an idea <b>to a full room.</b></h2>
           </div>
+        </div>
+        <ol class="steps steps--4">
+          <li class="reveal" style="--i:0">
+            <h3 class="h3">Send your idea</h3>
+            <p>Fill in the form below. Choose the kind of proposal first and the form adapts.</p>
+          </li>
+          <li class="reveal" style="--i:1">
+            <h3 class="h3">We reply</h3>
+            <p>The team reads every proposal and replies within five working days.</p>
+          </li>
+          <li class="reveal" style="--i:2">
+            <h3 class="h3">We plan it together</h3>
+            <p>We agree the date, the room, the price and who does what.</p>
+          </li>
+          <li class="reveal" style="--i:3">
+            <h3 class="h3">Doors open</h3>
+            <p>Bēsia Haus sells the tickets and runs the door. You see every name on the list.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- A pause before the form -->
+    <section class="band-photo" data-ground="night" data-bg="mood-cheers" aria-labelledby="band-title">
+      <div class="wrap">
+        <span class="macron reveal"></span>
+        <p class="label reveal">Good company</p>
+        <h2 class="h2 reveal" id="band-title" style="--i:1">The best nights here are <b>made with other people.</b></h2>
+        <p class="deck reveal" style="--i:2">If you have an idea that needs a room, a kitchen or a crowd, we would like to hear it.</p>
+        <div class="btn-row reveal" style="--i:3">
+          <a class="btn btn--brass" href="#propose">Send a proposal</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proposal form -->
+    <section class="section" id="propose" data-ground="paper" aria-labelledby="propose-title">
+      <div class="wrap formwrap">
+        <div class="formwrap__intro reveal">
+          <span class="macron"></span>
+          <p class="label">Proposals</p>
+          <h2 class="h2" id="propose-title">Tell us what <b>you have in mind.</b></h2>
+          <p class="deck">One form for every kind of proposal. It adapts to what you choose first.</p>
+          <ul class="points">
+            <li>A reply within five working days</li>
+            <li>Bēsia Haus handles all the bookings</li>
+            <li>You see every name on the list</li>
+          </ul>
+          <figure class="frame"><img src="assets/img/haus/mood-friends-sm.webp" alt="Friends laughing over drinks at a shared table" width="760" height="773" loading="lazy" decoding="async"></figure>
         </div>
 
         <div class="formcard glass glass--light reveal">

@@ -43,6 +43,8 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  /* A photograph kept in assets/img/haus is named with these characters only. */
+  var IMG_NAME = /^[a-z0-9-]{1,60}$/i;
 
   function pad2(n) { return String(n).padStart(2, '0'); }
   function dayKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -65,13 +67,15 @@
   }
   /* HAUS.poster() prints titles as HTML (the built-in ones carry <b>). Events
      published from the dashboard are typed by people, so every field is
-     escaped first and only the <b> pair is let back through. */
+     escaped first (the picture address too, which is printed into src) and
+     only the <b> pair is let back through. */
   function safePoster(ev, opts) {
     var copy = {};
     for (var k in ev) copy[k] = ev[k];
     copy.cat = H.catOf(ev.cat).id;
     copy.no = esc(ev.no);
     copy.title = esc(ev.title);
+    if (ev.img) copy.img = esc(ev.img);
     copy.posterTitle = esc(ev.posterTitle || ev.title).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
     return H.poster(copy, opts);
   }
@@ -86,7 +90,11 @@
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
     minus: '<path d="M6 12h12"/>',
-    plus: '<path d="M6 12h12M12 6v12"/>'
+    plus: '<path d="M6 12h12M12 6v12"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    cal: '<path d="M4 6.5h16v13H4zM4 10.5h16M8 4v4M16 4v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>'
   };
   function icon(name) {
     return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + '</svg>';
@@ -292,36 +300,52 @@
     return 'From ' + esc(H.fmt.money(p)) + (withUsd ? ' <span>· ' + esc(H.fmt.usd(p)) + '</span>' : '');
   }
 
-  /* The compact card used in rails: one link, poster on top. */
+  /* A small glass label for the kind of event, laid over the photograph. */
+  function catChip(ev, cls) {
+    var c = H.catOf(ev.cat);
+    return '<span class="glasschip' + (cls ? ' ' + cls : '') + '">' + esc(c.short || c.name) + '</span>';
+  }
+
+  /* The compact card used in rails: one link, photograph on top. */
   function railCard(ev, i) {
     var closed = !!H.availability(ev).closed;
     return '<a class="card reveal' + (closed ? ' is-closed' : '') + '" style="--i:' + Math.min(i, 5) + '" href="' + eventUrl(ev) + '">' +
-      '<div class="card__poster" data-tilt>' + safePoster(ev) + '</div>' +
+      '<div class="card__media"><div class="card__poster">' + safePoster(ev, { bare: true }) + '</div>' + catChip(ev, 'card__cat') + '</div>' +
       '<div class="card__body">' +
         '<h3 class="card__title">' + esc(ev.title) + '</h3>' +
         '<p class="card__meta"><b>' + esc(H.fmt.when(ev)) + '</b><br>' + esc(ev.room) + '</p>' +
         '<div class="card__foot">' + pill(ev) + '<span class="card__price">' + priceLine(ev, false) + '</span></div>' +
+        '<span class="link-arrow card__more">' + esc(H.cta(ev)) + '</span>' +
       '</div></a>';
   }
 
-  /* The full card on What's On: save and share sit over the poster. */
+  /* The full card on What's On: save and share sit over the photograph. */
   function fullCard(ev, i) {
     var closed = !!H.availability(ev).closed, url = eventUrl(ev), cta = H.cta(ev);
     return '<article class="card reveal' + (closed ? ' is-closed' : '') + '" style="--i:' + Math.min(i, 5) + '">' +
       '<div class="card__media">' +
-        '<a class="card__poster" href="' + url + '" tabindex="-1" aria-hidden="true" data-tilt>' + safePoster(ev) + '</a>' +
+        '<a class="card__poster" href="' + url + '" tabindex="-1" aria-hidden="true">' + safePoster(ev, { bare: true }) + '</a>' +
+        catChip(ev, 'card__cat') +
         '<div class="card__actions">' + saveButton(ev) +
           '<button class="iconbtn" type="button" data-share="' + esc(ev.id) + '" aria-label="Share ' + esc(ev.title) + '">' + icon('share') + '</button>' +
         '</div>' +
       '</div>' +
       '<a class="card__body" href="' + url + '">' +
-        '<p class="label">' + esc(H.catOf(ev.cat).short) + '</p>' +
         '<h3 class="card__title">' + esc(ev.title) + '</h3>' +
-        '<p class="card__meta"><b>' + esc(H.fmt.when(ev)) + '</b><br>' + esc(ev.room) + '<br>' + esc(ev.host) + '</p>' +
-        '<div class="card__foot">' + pill(ev) + '</div>' +
-        '<p class="card__meta card__price">' + priceLine(ev, true) + '</p>' +
-        (closed ? '<span class="card__cta card__cta--off">' + esc(cta) + '</span>' : '<span class="link-arrow card__cta">' + esc(cta) + '</span>') +
+        '<p class="card__meta"><b>' + esc(H.fmt.when(ev)) + '</b><br>' + esc(ev.room) + '</p>' +
+        '<div class="card__foot">' + pill(ev) + '<span class="card__price">' + priceLine(ev, false) + '</span></div>' +
+        (closed ? '<span class="card__cta--off">' + esc(cta) + '</span>' : '<span class="btn btn--block card__btn">' + esc(cta) + '</span>') +
       '</a></article>';
+  }
+
+  /* One line of the list view. */
+  function listRow(ev) {
+    var closed = !!H.availability(ev).closed;
+    return '<a class="row reveal' + (closed ? ' is-closed' : '') + '" href="' + eventUrl(ev) + '">' +
+      '<span class="row__img"><img src="' + esc(H.eventImg(ev, true)) + '" alt="" loading="lazy" decoding="async" width="160" height="160"></span>' +
+      '<span class="row__main"><span class="row__when">' + esc(H.fmt.when(ev)) + '</span><span class="row__title">' + esc(ev.title) + '</span>' +
+        '<span class="row__meta">' + esc(ev.room) + '</span></span>' +
+      '<span class="row__side">' + pill(ev) + '<span class="row__price">' + priceLine(ev, false) + '</span><span class="link-arrow">' + esc(H.cta(ev)) + '</span></span></a>';
   }
 
   function saveButton(ev, line) {
@@ -593,153 +617,65 @@
   })();
 
   /* ------------------------------------------------------------ 7. Home */
+  /* The home page is drawn by assets/js/home.js (loaded before this file),
+     which is handed the shared helpers below. Keep these names and what
+     they return unchanged. */
   function initHome() {
-    var MOTIF = { 'programming': 'weave', 'night-salon': 'moon', 'wellness': 'rings', 'table': 'table', 'studio': 'arch', 'private': 'sun' };
-
-    /* Hero: three posters, the first featured event on top. */
-    run('home fan', function () {
-      var fan = $('#hero-fan'), hero = $('.hero');
-      var events = upcoming();
-      var picks = events.filter(function (e) { return e.featured; }).concat(events.filter(function (e) { return !e.featured; })).slice(0, 3);
-      if (!picks.length) { fan.hidden = true; return; }
-      var order = picks.length === 3 ? [picks[1], picks[2], picks[0]] : picks;      /* last child sits in front */
-      fan.innerHTML = order.map(function (ev) {
-        return '<a class="fan__card" href="' + eventUrl(ev) + '" aria-label="' + esc(ev.title) + ', ' + esc(H.fmt.when(ev)) + '">' + safePoster(ev) + '</a>';
-      }).join('');
-      if (!finePointer.matches || reduceMotion.matches || !hero) return;
-      hero.addEventListener('pointermove', function (e) {
-        var r = hero.getBoundingClientRect();
-        fan.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-        fan.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-      }, { passive: true });
-      hero.addEventListener('pointerleave', function () { fan.style.setProperty('--px', '0'); fan.style.setProperty('--py', '0'); });
-    });
-
-    /* Hero strip: the soonest event a guest can still book. */
-    function drawNext() {
-      var strip = $('#hero-next');
-      var ev = upcoming().filter(function (e) { return H.isOpen(e) && e.kind !== 'invite' && H.spacesLeft(e) > 0; })[0];
-      if (!ev) { strip.hidden = true; return; }
-      strip.hidden = false;
-      strip.innerHTML = '<p class="label">Next at the house</p>' +
-        '<a class="next__title" href="' + eventUrl(ev) + '"><strong>' + esc(ev.title) + '</strong><span>' + esc(H.fmt.when(ev)) + ' · ' + esc(ev.room) + '</span></a>' +
-        '<div class="next__end">' + pill(ev, true) + '<a class="link-arrow" href="' + eventUrl(ev) + '">Get tickets</a></div>';
-    }
-    run('home next', drawNext);
-
-    run('home marquee', function () {
-      var names = H.categories.map(function (c) { return '<span>' + esc(c.name) + '</span><span class="macron"></span>'; }).join('');
-      /* Two identical halves: the track slides by exactly one half, then repeats. */
-      $('#marquee').innerHTML = '<div class="marquee__group">' + names + names + '</div><div class="marquee__group" aria-hidden="true">' + names + names + '</div>';
-    });
-
-    function drawRail(quiet) { fillRail($('#home-rail'), upcoming().slice(0, 6), quiet); }
-    run('home rail', function () { drawRail(false); });
-
-    run('home experiences', function () {
-      var list = $('#exp-index');
-      list.innerHTML = H.categories.slice(0, 6).map(function (c, i) {
-        var href = c.id === 'private' ? 'space.html#hire' : 'whats-on.html?cat=' + encodeURIComponent(c.id);
-        return '<a class="index__row reveal" style="--i:' + Math.min(i, 4) + '" href="' + href + '" data-cat="' + esc(c.id) + '">' +
-          '<span class="index__no">0' + (i + 1) + '</span>' +
-          '<h3 class="index__name">' + esc(c.name) + '</h3>' +
-          '<p class="index__line">' + esc(c.line) + '</p>' +
-          '<span class="index__thumb" aria-hidden="true"><span class="poster poster--bare" data-cat="' + esc(c.id) + '">' + H.art(c.id, MOTIF[c.id]) + '</span></span>' +
-          '<span class="index__arrow" aria-hidden="true">' + icon('arrow') + '</span>' +
-        '</a>';
-      }).join('');
-
-      /* Fine pointers: the row's artwork floats beside the cursor. */
-      if (!finePointer.matches || reduceMotion.matches) return;
-      var float = document.createElement('div');
-      float.className = 'index-float'; float.setAttribute('aria-hidden', 'true');
-      float.innerHTML = '<div class="poster poster--bare"></div>';
-      document.body.appendChild(float);
-      var art = float.firstChild, shown = '', on = false, frame = 0;
-      var x = 0, y = 0, tx = 0, ty = 0;
-      function tick() {
-        x += (tx - x) * 0.18; y += (ty - y) * 0.18;
-        float.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + clamp((tx - x) * 0.05, -6, 6).toFixed(2) + 'deg)';
-        frame = on || Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5 ? requestAnimationFrame(tick) : 0;
-      }
-      function hide() { on = false; float.classList.remove('is-on'); }
-      list.addEventListener('pointermove', function (e) {
-        var row = e.target.closest('.index__row');
-        if (!row || window.innerWidth < 900) { hide(); return; }
-        var cat = row.getAttribute('data-cat');
-        if (cat !== shown) { shown = cat; art.setAttribute('data-cat', cat); art.innerHTML = H.art(cat, MOTIF[cat]); }
-        tx = Math.min(e.clientX + 30, window.innerWidth - 214);
-        ty = clamp(e.clientY - 130, 12, window.innerHeight - 250);
-        if (!on) { on = true; x = tx; y = ty; float.classList.add('is-on'); }
-        if (!frame) frame = requestAnimationFrame(tick);
-      }, { passive: true });
-      list.addEventListener('pointerleave', hide);
-      window.addEventListener('scroll', hide, { passive: true });
-    });
-
-    run('home rooms', function () {
-      $('#home-rooms').innerHTML = H.spaces.map(function (s) {
-        return '<li><strong>' + esc(s.name) + '</strong><span>' + esc(s.uses) + '</span><small>Seats ' + Number(s.seated) + ' · stands ' + Number(s.standing) + '</small></li>';
-      }).join('');
-    });
-
-    run('home newsletter', function () {
-      Forms.wire($('#news-form'), {
-        onSubmit: function () {
-          return { title: 'You are on the list.', message: 'Thank you. This is a sample, so nothing has been sent. In the real build the programme reaches you by email, and every message carries an unsubscribe link.' };
-        }
-      });
-    });
-
-    /* A booking made here, in the app or by the team changes what is next. */
-    H.store.on(function (msg) {
-      if (msg && msg.what && msg.what.type === 'saved') return;
-      run('home refresh', function () { drawNext(); drawRail(true); });
-    });
+    if (typeof window.HAUS_HOME !== 'function') return;
+    window.HAUS_HOME({ $: $, $$: $$, esc: esc, run: run, upcoming: upcoming, eventUrl: eventUrl, safePoster: safePoster, pill: pill, priceLine: priceLine, icon: icon, toast: toast, saveButton: saveButton, syncSaved: syncSaved, Reveal: Reveal, Forms: Forms, reduceMotion: reduceMotion, finePointer: finePointer });
   }
 
   /* -------------------------------------------------------- 8. What's On */
   function initWhatsOn() {
-    var strip = $('#date-strip'), chips = $('#cat-chips'), only = $('#only-open'), count = $('#cal-count'), out = $('#cal-results');
+    var hero = $('#cal-hero'), chips = $('#cat-chips'), whenSeg = $('#when-seg'), viewSeg = $('#view-seg'), only = $('#only-open');
+    var feature = $('#cal-feature'), count = $('#cal-count'), out = $('#cal-results');
     var CATS = H.categories.slice(0, 5);
-    var state = { cat: 'all', day: '', open: false };
+    var VIEWS = ['grid', 'list', 'calendar'], WHENS = ['all', 'week', 'month'];
+    var WHEN_TEXT = { week: 'this week', month: 'this month' };
+    var state = { cat: 'all', when: 'all', view: 'grid', day: '', open: false, month: null };
 
-    var asked = new URLSearchParams(location.search).get('cat');
-    if (CATS.some(function (c) { return c.id === asked; })) state.cat = asked;
+    var asked = new URLSearchParams(location.search);
+    if (CATS.some(function (c) { return c.id === asked.get('cat'); })) state.cat = asked.get('cat');
+    if (VIEWS.indexOf(asked.get('view')) > -1) state.view = asked.get('view');
+    if (WHENS.indexOf(asked.get('when')) > -1) state.when = asked.get('when');
 
-    function drawStrip() {
-      var busy = {};
-      upcoming().forEach(function (e) { busy[dayKey(e.start)] = true; });
-      var html = '<button class="day day--all" type="button" data-day="" aria-pressed="' + (state.day === '') + '"><span class="day__num">All<br>dates</span></button>';
-      for (var i = 0; i < 21; i++) {
-        var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i);
-        var key = dayKey(d), has = !!busy[key];
-        html += '<button class="day' + (has ? ' has-event' : '') + '" type="button" data-day="' + key + '" aria-pressed="' + (state.day === key) + '"' +
-          ' aria-label="' + esc((i === 0 ? 'Today, ' : '') + H.fmt.full(d) + (has ? ', events on' : ', nothing listed')) + '">' +
-          '<span class="day__dow">' + (i === 0 ? 'Today' : esc(H.fmt.dayShort(d))) + '</span><span class="day__num">' + d.getDate() + '</span><span class="day__dot"></span></button>';
-      }
-      strip.innerHTML = html;
+    /* The hero shows what is actually coming up. Only built-in photographs
+       with plain file names are handed to the slideshow. */
+    run('calendar hero', function () {
+      if (!hero) return;
+      var picks = upcoming().filter(function (e) { return !e.custom && IMG_NAME.test(e.img || '') && !H.availability(e).closed; }).slice(0, 5);
+      if (picks.length < 2) return;
+      hero.setAttribute('data-slides', picks.map(function (e) { return e.img; }).join('|'));
+      hero.setAttribute('data-captions', picks.map(function (e) {
+        return String(e.title).replace(/\|/g, ' ') + ', ' + H.fmt.dayShort(e.start) + ' ' + H.fmt.dateShort(e.start);
+      }).join('|'));
+      if (window.HAUS_CINE && hero._cine) window.HAUS_CINE.mount(hero);
+    });
+
+    /* Weeks run Monday to Sunday. */
+    function nextMonday() { var d = startOfToday(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return d; }
+    function monthOf(d) { return new Date(d.getFullYear(), d.getMonth(), 1, 12); }
+    function monthBounds() {
+      var first = monthOf(new Date()), all = upcoming(), last = all.length ? monthOf(all[all.length - 1].start) : first;
+      return { first: first, last: last < first ? first : last };
     }
 
-    function drawChips() {
-      chips.innerHTML = [{ id: 'all', short: 'All', colour: '' }].concat(CATS).map(function (c) {
-        return '<button class="chip" type="button" data-cat="' + esc(c.id) + '" aria-pressed="' + (state.cat === c.id) + '">' +
-          (c.colour ? '<span class="dot" style="--cat:' + esc(c.colour) + '"></span>' : '') + esc(c.short) + '</button>';
-      }).join('');
-    }
-
-    function matches() {
-      return upcoming(state.cat === 'all' ? null : state.cat).filter(function (e) {
-        if (state.day && dayKey(e.start) !== state.day) return false;
+    /* Everything the filters allow for one kind of event ('all' for every kind). */
+    function matches(cat) {
+      var now = startOfToday();
+      var until = state.view === 'calendar' ? null
+        : state.when === 'week' ? nextMonday()
+        : state.when === 'month' ? new Date(now.getFullYear(), now.getMonth() + 1, 1)
+        : null;
+      return upcoming(cat === 'all' ? null : cat).filter(function (e) {
+        if (until && e.start >= until) return false;
         if (state.open && (!H.isOpen(e) || H.spacesLeft(e) === 0)) return false;
         return true;
       });
     }
 
-    /* Weeks run Monday to Sunday. */
     function groups(list) {
-      var monday = startOfToday();
-      monday.setDate(monday.getDate() + ((8 - monday.getDay()) % 7 || 7));
+      var monday = nextMonday();
       var after = new Date(monday); after.setDate(after.getDate() + 7);
       return [
         ['This week', list.filter(function (e) { return e.start < monday; })],
@@ -748,67 +684,192 @@
       ].filter(function (g) { return g[1].length; });
     }
 
-    function draw(quiet) {
-      var list = matches();
-      var day = state.day ? parseDate(state.day) : null;
-      count.textContent = plural(list.length, 'event', 'events') +
-        (state.cat !== 'all' ? ' · ' + H.catOf(state.cat).short : '') +
-        (day ? ' · ' + H.fmt.full(day) : '') +
-        (state.open ? ' · available only' : '');
+    function drawChips() {
+      chips.innerHTML = [{ id: 'all', short: 'All', colour: '' }].concat(CATS).map(function (c) {
+        return '<button class="chip" type="button" data-cat="' + esc(c.id) + '" data-name="' + esc(c.short) + '" aria-pressed="false">' +
+          (c.colour ? '<span class="dot" style="--cat:' + esc(c.colour) + '"></span>' : '') + esc(c.short) +
+          '<span class="chip__n" aria-hidden="true"></span></button>';
+      }).join('');
+    }
 
-      if (!list.length) {
-        out.innerHTML = '<div class="empty reveal"><span class="macron"></span><h2 class="h2">Nothing on that matches.</h2>' +
-          '<p>Try another day or another kind of evening, or clear the filters to see the whole programme.</p>' +
-          '<button class="btn" type="button" data-clear>Clear filters</button></div>';
-      } else {
-        out.innerHTML = groups(list).map(function (g) {
-          return '<section class="cal__group"><div class="cal__group-head"><h2 class="h3">' + g[0] + '</h2><span>' + plural(g[1].length, 'event', 'events') + '</span></div>' +
-            '<div class="cal__grid">' + g[1].map(fullCard).join('') + '</div></section>';
-        }).join('');
-      }
-      if (quiet) Reveal.settle(out); else Reveal.scan(out);
-
-      $$('[data-cat]', chips).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cat') === state.cat)); });
-      $$('[data-day]', strip).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-day') === state.day)); });
+    /* Counts and pressed states, changed in place so focus is never lost. */
+    function syncControls() {
+      $$('[data-cat]', chips).forEach(function (b) {
+        var id = b.getAttribute('data-cat'), n = matches(id).length, badge = $('.chip__n', b);
+        b.setAttribute('aria-pressed', String(id === state.cat));
+        b.setAttribute('aria-label', b.getAttribute('data-name') + ', ' + plural(n, 'event', 'events'));
+        if (badge) badge.textContent = String(n);
+      });
+      $$('[data-when]', whenSeg).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-when') === state.when)); });
+      $$('[data-view]', viewSeg).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === state.view)); });
+      whenSeg.hidden = state.view === 'calendar';
       only.setAttribute('aria-pressed', String(state.open));
+    }
+
+    /* The wide card at the top: something on this week if there is one. */
+    function pickLead(list) {
+      var monday = nextMonday();
+      var live = list.filter(function (e) { return !H.availability(e).closed; });
+      var soon = live.filter(function (e) { return e.start < monday; });
+      return soon.filter(function (e) { return e.featured; })[0] || soon[0] || live[0] || null;
+    }
+    function featureHtml(ev) {
+      var cta = H.cta(ev);
+      return '<a class="feature reveal" href="' + eventUrl(ev) + '">' +
+        '<div class="feature__media">' + safePoster(ev, { wide: true, bare: true }) + catChip(ev, 'card__cat') + '</div>' +
+        '<div class="feature__body"><span class="macron"></span>' +
+          '<p class="label">' + (ev.start < nextMonday() ? 'This week' : 'Coming up next') + '</p>' +
+          '<h2 class="feature__title">' + esc(ev.title) + '</h2>' +
+          (ev.line ? '<p class="feature__line">' + esc(ev.line) + '</p>' : '') +
+          '<p class="feature__meta">' + esc(H.fmt.full(ev.start)) + ', ' + esc(H.fmt.time(ev.start)) + '<br>' + esc(ev.room) + '</p>' +
+          '<div class="feature__foot">' + pill(ev, true) + '<span class="feature__price">' + priceLine(ev, false) + '</span></div>' +
+          '<span class="btn btn--brass">' + esc(cta) + '</span>' +
+        '</div></a>';
+    }
+
+    function groupOf(title, list, extra) {
+      return '<section class="cal__group"><div class="cal__group-head"><h2>' + esc(title) + '</h2><span>' + plural(list.length, 'event', 'events') + '</span>' + (extra || '') + '</div>' +
+        (state.view === 'grid' ? '<div class="cal__grid">' + list.map(fullCard).join('') + '</div>' : '<div class="rows">' + list.map(listRow).join('') + '</div>') +
+        '</section>';
+    }
+
+    /* One month, Monday first. A day with something on is a button. */
+    function monthHtml(list, year, month) {
+      var days = new Date(year, month + 1, 0).getDate(), lead = (new Date(year, month, 1).getDay() + 6) % 7;
+      var today = dayKey(new Date()), todayStart = startOfToday(), bounds = monthBounds(), byDay = {}, cells = '';
+      list.forEach(function (e) { var k = dayKey(e.start); (byDay[k] = byDay[k] || []).push(e); });
+      for (var i = 0; i < lead; i++) cells += '<span aria-hidden="true"></span>';
+      for (var d = 1; d <= days; d++) {
+        var date = new Date(year, month, d, 12), key = dayKey(date), evs = byDay[key] || [];
+        var cls = 'month__day' + (key === today ? ' is-today' : '') + (date < todayStart ? ' is-past' : '');
+        var inner = '<span class="month__num">' + d + '</span>';
+        if (evs.length) {
+          inner += '<span class="month__dots" aria-hidden="true">' + evs.slice(0, 4).map(function (e) { return '<span style="--cat:' + esc(H.catOf(e.cat).colour) + '"></span>'; }).join('') + '</span>' +
+            '<span class="month__name" aria-hidden="true">' + esc(evs[0].title) + (evs.length > 1 ? ' and ' + (evs.length - 1) + ' more' : '') + '</span>';
+          cells += '<button class="' + cls + '" type="button" data-day="' + key + '" aria-pressed="' + (state.day === key) + '" aria-label="' + esc(H.fmt.full(date) + ', ' + plural(evs.length, 'event', 'events')) + '">' + inner + '</button>';
+        } else {
+          cells += '<span class="' + cls + '">' + inner + '</span>';
+        }
+      }
+      return '<div class="month reveal">' +
+        '<div class="month__head">' +
+          '<button class="iconbtn iconbtn--line month__nav month__nav--back" type="button" data-month="-1" aria-label="Previous month"' + (state.month > bounds.first ? '' : ' disabled') + '>' + icon('arrow') + '</button>' +
+          '<h2 class="month__title" id="month-title" tabindex="-1">' + esc(H.fmt.month(state.month)) + ' ' + year + '</h2>' +
+          '<button class="iconbtn iconbtn--line month__nav" type="button" data-month="1" aria-label="Next month"' + (state.month < bounds.last ? '' : ' disabled') + '>' + icon('arrow') + '</button>' +
+        '</div>' +
+        '<div class="month__dow" aria-hidden="true">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
+        '<div class="month__grid">' + cells + '</div></div>';
+    }
+
+    function draw(quiet) {
+      var list = matches(state.cat), html = '', lead = null, total = list.length;
+      var dayDate = state.day ? parseDate(state.day) : null;
+      if (state.day && !dayDate) state.day = '';
+
+      if (state.view === 'calendar') {
+        if (!state.month) state.month = monthOf(list.length ? list[0].start : new Date());
+        var year = state.month.getFullYear(), month = state.month.getMonth();
+        var inMonth = list.filter(function (e) { return e.start.getFullYear() === year && e.start.getMonth() === month; });
+        var shown = dayDate ? inMonth.filter(function (e) { return dayKey(e.start) === state.day; }) : inMonth;
+        total = shown.length;
+        html = monthHtml(inMonth, year, month) + (shown.length
+          ? groupOf(dayDate ? fullDate(dayDate) : 'Everything in ' + H.fmt.month(state.month), shown,
+              dayDate ? '<button class="link-arrow" type="button" data-day="">Show the whole month</button>' : '')
+          : '<section class="cal__group"><p class="cal__none">Nothing is listed for ' + esc(H.fmt.month(state.month)) + ' yet. Try the next month, or another kind of evening.</p></section>');
+      } else if (!list.length) {
+        html = '<div class="empty empty--photo reveal">' +
+          '<figure class="frame frame--wide"><img src="' + esc(H.img('mood-dusk', true)) + '" alt="" loading="lazy" decoding="async" width="760" height="507"></figure>' +
+          '<div><span class="macron"></span><h2 class="h2">Nothing on that matches.</h2>' +
+          '<p>Try another kind of evening or a longer stretch of time, or clear the filters to see the whole programme.</p>' +
+          '<button class="btn" type="button" data-clear>Clear filters</button></div></div>';
+      } else {
+        if (list.length > 1) lead = pickLead(list);
+        var rest = lead ? list.filter(function (e) { return e !== lead; }) : list;
+        html = groups(rest).map(function (g) { return groupOf(g[0], g[1]); }).join('');
+      }
+
+      feature.innerHTML = lead ? featureHtml(lead) : '';
+      feature.hidden = !lead;
+      out.innerHTML = html;
+      count.textContent = plural(total, 'event', 'events') +
+        (state.cat !== 'all' ? ' · ' + H.catOf(state.cat).short : '') +
+        (state.view === 'calendar'
+          ? ' · ' + (dayDate ? H.fmt.full(dayDate) : H.fmt.month(state.month) + ' ' + state.month.getFullYear())
+          : (state.when !== 'all' ? ' · ' + WHEN_TEXT[state.when] : '')) +
+        (state.open ? ' · available only' : '');
+      if (quiet) { Reveal.settle(feature); Reveal.settle(out); } else { Reveal.scan(feature); Reveal.scan(out); }
+      syncControls();
     }
 
     function writeUrl() {
       try {
         var url = new URL(location.href);
-        if (state.cat === 'all') url.searchParams.delete('cat'); else url.searchParams.set('cat', state.cat);
+        [['cat', state.cat, 'all'], ['view', state.view, 'grid'], ['when', state.when, 'all']].forEach(function (p) {
+          if (p[1] === p[2]) url.searchParams.delete(p[0]); else url.searchParams.set(p[0], p[1]);
+        });
         history.replaceState(null, '', url.href);
       } catch (err) { /* some file viewers refuse; the filter still works */ }
     }
 
-    strip.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-day]');
-      if (!b) return;
-      state.day = b.getAttribute('data-day');
-      draw(false);
-    });
     chips.addEventListener('click', function (e) {
       var b = e.target.closest('[data-cat]');
       if (!b) return;
-      state.cat = b.getAttribute('data-cat');
+      state.cat = b.getAttribute('data-cat'); state.day = '';
+      writeUrl(); draw(false);
+    });
+    whenSeg.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-when]');
+      if (!b || WHENS.indexOf(b.getAttribute('data-when')) < 0) return;
+      state.when = b.getAttribute('data-when');
+      writeUrl(); draw(false);
+    });
+    viewSeg.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-view]');
+      if (!b || VIEWS.indexOf(b.getAttribute('data-view')) < 0) return;
+      state.view = b.getAttribute('data-view'); state.day = '';
       writeUrl(); draw(false);
     });
     only.addEventListener('click', function () { state.open = !state.open; draw(false); });
     out.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-clear]')) return;
-      state.cat = 'all'; state.day = ''; state.open = false;
-      writeUrl(); draw(false);
-      count.tabIndex = -1; count.focus();
+      var t = e.target.closest('[data-clear], [data-day], [data-month]');
+      if (!t || t.disabled) return;
+      if (t.hasAttribute('data-clear')) {
+        state.cat = 'all'; state.when = 'all'; state.day = ''; state.open = false;
+        writeUrl(); draw(false);
+        count.tabIndex = -1; count.focus();
+        return;
+      }
+      var target = null;
+      if (t.hasAttribute('data-month')) {
+        var dir = Number(t.getAttribute('data-month')) < 0 ? -1 : 1, bounds = monthBounds();
+        var next = new Date(state.month.getFullYear(), state.month.getMonth() + dir, 1, 12);
+        if (next < bounds.first || next > bounds.last) return;
+        state.month = next; state.day = '';
+        draw(false);
+        target = $('[data-month="' + dir + '"]', out);
+        if (!target || target.disabled) target = $('#month-title');
+      } else {
+        var key = t.getAttribute('data-day');
+        state.day = key === state.day ? '' : key;
+        draw(false);
+        target = state.day ? $('button' + attrSel('data-day', state.day), out) : $('#month-title');
+      }
+      if (target) target.focus({ preventScroll: true });
     });
 
     /* Which control has focus, as a selector that survives a redraw. */
     function focusKey() {
       var el = document.activeElement;
-      if (!el || !el.getAttribute) return '';
+      if (!el || !el.getAttribute || !(out.contains(el) || feature.contains(el))) return '';
       if (el.hasAttribute('data-save')) return '#cal-results ' + attrSel('data-save', el.getAttribute('data-save'));
       if (el.hasAttribute('data-share')) return '#cal-results ' + attrSel('data-share', el.getAttribute('data-share'));
-      if (el.hasAttribute('data-day')) return '#date-strip ' + attrSel('data-day', el.getAttribute('data-day'));
-      if (el.matches('#cal-results a.card__body')) return '#cal-results a.card__body' + attrSel('href', el.getAttribute('href'));
+      if (el.hasAttribute('data-day')) return '#cal-results ' + attrSel('data-day', el.getAttribute('data-day'));
+      if (el.hasAttribute('data-month')) return '#cal-results ' + attrSel('data-month', el.getAttribute('data-month'));
+      if (el.matches('a.feature')) return '#cal-feature a.feature';
+      if (el.matches('a.card__body, a.row')) {
+        var href = attrSel('href', el.getAttribute('href'));
+        return '#cal-results a.card__body' + href + ', #cal-results a.row' + href;
+      }
       return '';
     }
 
@@ -818,22 +879,26 @@
       if (msg && msg.what && msg.what.type === 'saved') { syncSaved(); return; }
       run('calendar refresh', function () {
         var key = focusKey();
-        drawStrip(); draw(true);
+        draw(true);
         var again = key ? $(key) : null;
-        if (again) again.focus({ preventScroll: true });
+        if (again && !again.disabled) again.focus({ preventScroll: true });
       });
     });
 
-    drawStrip(); drawChips(); draw(false);
+    drawChips(); draw(false);
   }
 
   /* ----------------------------------- 9. Event, booking and checkout */
   var eventMissing = null;        /* kept here so it can be put back after being detached */
   function showMissingEvent() {
-    var view = $('#event-view'), more = $('#more-section'), host = $('.ev');
+    var view = $('#event-view'), more = $('#more-section'), host = $('.ev'), hero = $('#event-hero'), bar = $('#buybar');
     eventMissing = eventMissing || $('#event-missing');
     if (view) { view.hidden = true; view.innerHTML = ''; }
     if (more) more.hidden = true;
+    if (hero) hero.hidden = true;
+    if (bar) bar.remove();
+    root.classList.remove('has-buybar');
+    if (host) host.classList.add('is-missing');
     if (eventMissing) {
       if (!eventMissing.isConnected && host) host.appendChild(eventMissing);
       eventMissing.hidden = false;
@@ -863,36 +928,86 @@
     var meta = $('meta[name="description"]');
     if (meta && ev.line) meta.setAttribute('content', ev.line + ' ' + H.fmt.full(ev.start) + ', ' + ev.room + ', Bēsia Haus.');
 
+    /* ---- hero: the event's own photograph, edge to edge ---- */
+    var hero = $('#event-hero'), heroIn = $('#event-hero-content');
+    hero.setAttribute('data-slides', IMG_NAME.test(ev.img || '') ? ev.img : IMG_NAME.test(cat.img || '') ? cat.img : 'hero-night');
+    hero.removeAttribute('aria-label');
+    hero.setAttribute('aria-labelledby', 'ev-title');
+    heroIn.innerHTML =
+      '<a class="link-arrow ev__back reveal" href="whats-on.html">What\'s On</a>' +
+      '<p class="ev__chips reveal"><span class="glasschip">' + esc(cat.name) + '</span>' +
+        (ev.no ? '<span class="glasschip glasschip--quiet">' + esc(ev.no) + '</span>' : '') +
+        '<span class="pill pill--lit" id="ev-pill"></span></p>' +
+      '<h1 class="cine__title reveal" id="ev-title" style="--i:1">' + esc(ev.title) + '</h1>' +
+      (ev.line ? '<p class="deck reveal" style="--i:2">' + esc(ev.line) + '</p>' : '') +
+      '<ul class="ev__when reveal" style="--i:3">' +
+        '<li>' + icon('cal') + '<span>' + esc(H.fmt.full(ev.start)) + '</span></li>' +
+        '<li>' + icon('clock') + '<span>' + esc(H.fmt.time(ev.start)) + ' to ' + esc(H.fmt.time(ev.end)) + '</span></li>' +
+        '<li>' + icon('pin') + '<span>' + esc(ev.room) + '</span></li>' +
+      '</ul>' +
+      '<div class="btn-row ev__jump reveal" style="--i:4">' +
+        '<a class="btn btn--brass" id="ev-jump" href="#book"></a>' + saveButton(ev) +
+        '<button class="iconbtn" type="button" data-share="' + esc(ev.id) + '" aria-label="Share ' + esc(ev.title) + '">' + icon('share') + '</button>' +
+      '</div>';
+    hero.hidden = false;
+    if (window.HAUS_CINE && hero._cine) window.HAUS_CINE.mount(hero);
+    /* An event published from the dashboard may carry its own uploaded
+       picture. It is set as a style value, never written into the markup. */
+    if (ev.img && !IMG_NAME.test(ev.img)) {
+      var ownPhoto = function () {
+        var slide = $('.cine__slide', hero);
+        if (!slide) return;
+        try { slide.style.backgroundImage = 'url(' + JSON.stringify(String(H.eventImg(ev))) + ')'; } catch (err) { /* the category photograph stays */ }
+      };
+      document.addEventListener('DOMContentLoaded', ownPhoto);
+      window.addEventListener('load', ownPhoto);
+    }
+
     /* ---- page ---- */
+    function block(title, inner) {
+      return '<section class="ev__block reveal"><span class="macron"></span><h2 class="ev__h">' + title + '</h2>' + inner + '</section>';
+    }
+    function tick(html) { return '<li><span class="ticks__ic">' + icon('check') + '</span><span>' + html + '</span></li>'; }
+    /* The room this is held in, if it is one of the five. */
+    var space = H.spaces.filter(function (s) {
+      return String(ev.room || '').toLowerCase().indexOf(String(s.name).toLowerCase().replace(/^the\s+/, '')) > -1;
+    })[0] || null;
+    var hostInitial = String(ev.host || '').trim().charAt(0).toUpperCase();
+
     view.innerHTML =
-      '<a class="link-arrow ev__back" href="whats-on.html">What\'s On</a>' +
       '<div class="ev__grid">' +
-        '<div class="ev__poster reveal" id="ev-poster">' + safePoster(ev) + '</div>' +
         '<article class="ev__main">' +
-          '<span class="macron reveal"></span>' +
-          '<p class="label reveal">' + esc(cat.name) + '</p>' +
-          '<h1 class="display reveal" style="--i:1">' + esc(ev.title) + '</h1>' +
-          '<p class="deck ev__line reveal" style="--i:2">' + esc(ev.line) + '</p>' +
-          '<dl class="facts reveal" style="--i:3">' +
+          '<dl class="facts reveal">' +
             '<div><dt>Date</dt><dd>' + esc(H.fmt.full(ev.start)) + '</dd></div>' +
             '<div><dt>Time</dt><dd>' + esc(H.fmt.time(ev.start)) + ' to ' + esc(H.fmt.time(ev.end)) + '</dd></div>' +
             '<div><dt>Where</dt><dd>' + esc(ev.room) + '</dd></div>' +
             '<div><dt>Host</dt><dd>' + esc(ev.host) + '</dd></div>' +
           '</dl>' +
-          '<div class="avail reveal" style="--i:4">' +
-            '<div class="avail__row"><span class="pill" id="ev-pill"></span><span class="avail__count" id="ev-count"></span></div>' +
+          '<div class="avail reveal">' +
+            '<div class="avail__row"><span class="avail__title">How full it is</span><span class="avail__count" id="ev-count"></span></div>' +
             '<div class="meter" id="ev-meter" role="img"><span style="width:0%"></span></div>' +
           '</div>' +
-          '<div class="btn-row ev__jump reveal" style="--i:5">' +
-            '<a class="btn" id="ev-jump" href="#book"></a>' + saveButton(ev, true) +
-            '<button class="iconbtn iconbtn--line" type="button" data-share="' + esc(ev.id) + '" aria-label="Share ' + esc(ev.title) + '">' + icon('share') + '</button>' +
-          '</div>' +
-          '<section class="ev__block reveal"><h2 class="label">About the evening</h2><p class="prose">' + esc(ev.body || ev.line) + '</p></section>' +
-          (ev.includes && ev.includes.length ? '<section class="ev__block reveal"><h2 class="label">What\'s included</h2><ul class="ticks">' +
-            ev.includes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
-          (ev.policy ? '<section class="ev__block reveal"><h2 class="label">Good to know</h2><p class="prose">' + esc(ev.policy) + '</p></section>' : '') +
-          '<section class="book glass glass--light reveal" id="book" aria-labelledby="book-title"></section>' +
+          block('What to expect', '<p class="prose">' + esc(ev.body || ev.line) + '</p>') +
+          (ev.includes && ev.includes.length ? block('What is included', '<ul class="ticks">' + ev.includes.map(function (x) { return tick(esc(x)); }).join('') + '</ul>') : '') +
+          (hostInitial ? block('Your host',
+            '<div class="hostcard"><span class="hostcard__av" aria-hidden="true">' + esc(hostInitial) + '</span>' +
+            '<div><p class="hostcard__name">' + esc(ev.host) + '</p><p>Hosting this one at Bēsia Haus. Say hello when you arrive.</p></div></div>') : '') +
+          block('The room',
+            '<div class="roomcard"><figure class="frame frame--wide"><img src="' + esc(space ? H.img(space.img, true) : H.eventImg(ev, true)) + '" alt="' + (space ? esc(space.name) + ' at Bēsia Haus' : '') + '" loading="lazy" decoding="async" width="760" height="507"></figure>' +
+            '<div class="roomcard__body"><h3 class="h3">' + esc(space ? space.name : ev.room) + '</h3>' +
+              (space
+                ? '<p>' + esc(space.line) + '</p><p class="roomcard__caps"><span><b>' + Number(space.seated) + '</b> seated</span><span><b>' + Number(space.standing) + '</b> standing</span></p>'
+                : '<p>One of the rooms at Bēsia Haus in Cantonments, Accra.</p>') +
+              '<a class="link-arrow" href="space.html#' + (space ? 'room-' + encodeURIComponent(space.id) : 'rooms') + '">' + (space ? 'More about this room' : 'See all five rooms') + '</a>' +
+            '</div></div>') +
+          block('Good to know', '<ul class="ticks ticks--one">' +
+            (ev.policy ? tick(esc(ev.policy)) : '') +
+            tick('It starts at ' + esc(H.fmt.time(ev.start)) + '. Arrive ten minutes early to settle in.') +
+            tick('Your ticket has a code. Show it on your phone at the door.') +
+            tick('Questions? Write to <a href="mailto:hello@besia.co">hello@besia.co</a>.') +
+          '</ul>') +
         '</article>' +
+        '<section class="book glass glass--light reveal" id="book" aria-labelledby="book-title"></section>' +
       '</div>';
     if (eventMissing) eventMissing.remove();          /* one h1 on the page */
     view.hidden = false;
@@ -900,7 +1015,7 @@
     var book = $('#book');
 
     /* ---- the order being built ---- */
-    var order = { qty: {}, guests: kind === 'rsvp' ? 1 : 0, slot: '', addons: {}, promo: false, notes: '', unlocked: kind !== 'invite', tries: 0, lockUntil: 0 };
+    var order = { qty: {}, guests: kind === 'rsvp' ? 1 : 0, slot: '', addons: {}, promo: '', notes: '', unlocked: kind !== 'invite', tries: 0, lockUntil: 0 };
     try {
       var kept = JSON.parse(sessionStorage.getItem(LOCK_KEY) || 'null');
       if (kept) { order.tries = Number(kept.tries) || 0; order.lockUntil = Number(kept.lockUntil) || 0; }
@@ -945,10 +1060,15 @@
       var addons = !lines.length ? [] : (ev.addons || []).filter(function (a) { return order.addons[a.id] > 0; })
         .map(function (a) { return { id: a.id, name: a.name, qty: order.addons[a.id], price: a.price }; });
       var sum = function (list) { return list.reduce(function (n, l) { return n + l.qty * l.price; }, 0); };
-      var tickets = sum(lines), extras = sum(addons);
-      var discount = order.promo ? Math.round(tickets * 0.1) : 0;         /* HAUS10: tickets only */
+      var tickets = sum(lines), extras = sum(addons), gross = tickets + extras;
+      /* The promo code is looked up fresh every time, so one that is switched
+         off or removed in the dashboard stops counting at once. The discount
+         can never be more than the order itself. */
+      var promo = order.promo && gross > 0 ? H.store.findPromo(order.promo) : null;
+      var discount = promo ? clamp(Math.round(Number(H.store.discount(promo, gross)) || 0), 0, gross) : 0;
       return {
-        lines: lines, addons: addons, tickets: tickets, extras: extras, discount: discount, total: tickets + extras - discount,
+        lines: lines, addons: addons, tickets: tickets, extras: extras, gross: gross,
+        promo: discount > 0 ? String(promo.code) : '', discount: discount, total: gross - discount,
         count: lines.reduce(function (n, l) { return n + l.qty; }, 0), seats: lines.reduce(function (n, l) { return n + l.seats; }, 0)
       };
     }
@@ -995,20 +1115,55 @@
       return before !== JSON.stringify([order.qty, order.guests, order.slot, order.addons]);
     }
 
-    /* ---- availability strip above the copy ---- */
+    /* ---- the bar that follows a phone down the page ---- */
+    var bar = document.createElement('div');
+    bar.className = 'buybar'; bar.id = 'buybar';
+    bar.innerHTML = '<div class="buybar__in glass"><div class="buybar__info"><b id="bb-price"></b><span id="bb-left"></span></div>' +
+      '<a class="btn btn--brass" id="bb-go" href="#book"></a></div>';
+    document.body.appendChild(bar);
+    root.classList.add('has-buybar');
+    var bbPrice = $('#bb-price', bar), bbLeft = $('#bb-left', bar), bbGo = $('#bb-go', bar);
+    /* It shows once the button in the hero has scrolled away, and steps
+       aside when the booking panel or the footer is on screen. */
+    var seen = { jump: true, book: false, foot: false }, barIo = null;
+    function syncBar() {
+      var closed = !!H.availability(ev).closed || builtAs.indexOf('closed') === 0;
+      bar.classList.toggle('is-on', !gone && !closed && !seen.jump && !seen.book && !seen.foot);
+    }
+    if ('IntersectionObserver' in window) {
+      try {
+        barIo = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.target === book) seen.book = en.isIntersecting;
+            else if (en.target.id === 'ev-jump') seen.jump = en.isIntersecting;
+            else seen.foot = en.isIntersecting;
+          });
+          syncBar();
+        }, { threshold: 0 });
+        [book, $('#ev-jump'), $('.foot')].forEach(function (n) { if (n) barIo.observe(n); });
+      } catch (err) { barIo = null; }
+    }
+    if (!barIo) seen.jump = false;
+
+    /* ---- availability: the pill in the hero, the meter, the phone bar ---- */
+    var SHORT_CTA = { 'Reserve a seat': 'Reserve', 'Reply, free entry': 'Reply', 'Join the waitlist': 'Waitlist', 'Enter invitation code': 'Enter code' };
     function drawAvailability() {
       var a = H.availability(ev), left = H.spacesLeft(ev), taken = Math.max(0, ev.capacity - left);
       var pct = ev.capacity ? clamp(Math.round(taken / ev.capacity * 100), 0, 100) : 0;
-      var p = $('#ev-pill'), meter = $('#ev-meter'), jump = $('#ev-jump');
-      p.className = 'pill pill--' + a.tone;
+      var p = $('#ev-pill'), meter = $('#ev-meter'), jump = $('#ev-jump'), cta = H.cta(ev), price = H.fromPrice(ev);
+      p.className = 'pill pill--lit pill--' + a.tone;
       p.textContent = a.text;
       $('#ev-count').textContent = taken + ' of ' + ev.capacity + ' places taken';
       meter.setAttribute('data-tone', a.tone);
       meter.setAttribute('aria-label', taken + ' of ' + ev.capacity + ' places taken');
       requestAnimationFrame(function () { if (meter.firstChild) meter.firstChild.style.width = pct + '%'; });
-      jump.textContent = H.cta(ev);
+      jump.textContent = cta;
       jump.hidden = !!a.closed || builtAs.indexOf('closed') === 0;
-      $('#ev-poster').classList.toggle('is-closed', !!a.closed);
+      hero.classList.toggle('is-closed', !!a.closed);
+      bbPrice.textContent = price === 0 ? 'Free entry' : 'From ' + H.fmt.money(price);
+      bbLeft.textContent = a.text;
+      bbGo.textContent = Object.prototype.hasOwnProperty.call(SHORT_CTA, cta) ? SHORT_CTA[cta] : cta;
+      syncBar();
     }
 
     /* ---- booking panel ----
@@ -1120,21 +1275,15 @@
         h += '<div class="book__group"><label class="book__legend" for="bk-notes">Dietary notes <span class="field__opt">(optional)</span></label>' +
           '<textarea class="input" id="bk-notes" maxlength="300" rows="3" style="min-height:96px;margin-top:10px"></textarea></div>';
       }
-      if (paid) {
-        h += '<div class="book__group"><label class="book__legend" for="bk-promo">Promo code <span class="field__opt">(optional)</span></label>' +
-          '<div class="inline-form"><input class="input" id="bk-promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-describedby="bk-promo-msg">' +
-          '<button class="btn btn--ghost" type="button" id="bk-promo-go">Apply</button></div>' +
-          '<p class="book__note" id="bk-promo-msg" aria-live="polite"></p></div>';
-      }
       h += '<div class="sum" id="bk-sum"></div>' +
         '<button class="btn btn--block book__cta" type="button" id="bk-go" disabled>Continue to payment</button>' +
+        (paid ? '<p class="book__fine">Have a promo code? Add it at the next step.</p>' : '') +
         '<p class="book__fine">Demonstration: no money moves.</p>';
       book.innerHTML = h;
 
       /* Put back anything already entered before the rebuild. */
       if (order.slot) { var radio = $('input[name="bk-slot"]' + attrSel('value', order.slot), book); if (radio) radio.checked = true; }
       if ($('#bk-notes')) $('#bk-notes').value = order.notes;
-      if (order.promo) lockPromo();
       if (kind === 'invite') syncInvite();
     }
 
@@ -1142,7 +1291,7 @@
       if (!el) return;
       el.textContent = text || '';
       if (tone) el.setAttribute('data-tone', tone); else el.removeAttribute('data-tone');
-      if (el.id === 'bk-alert' || el.id === 'bk-limit') el.hidden = !text;
+      if (el.id === 'bk-alert' || el.id === 'bk-limit' || el.id === 'co-alert') el.hidden = !text;
     }
 
     function sync() {
@@ -1197,7 +1346,7 @@
         sums.addons.forEach(function (a) {
           html += '<div class="sum__line"><span>' + a.qty + ' × ' + esc(a.name) + '</span><span>' + esc(H.fmt.money(a.qty * a.price)) + '</span></div>';
         });
-        if (sums.discount) html += '<div class="sum__line sum__line--off"><span>HAUS10 · 10 percent off tickets</span><span>' + ghs(sums.discount) + ' off</span></div>';
+        if (sums.discount) html += '<div class="sum__line sum__line--off"><span>Promo code ' + esc(sums.promo) + '</span><span>' + ghs(sums.discount) + ' off</span></div>';
         html += '<div class="sum__total"><span>Total</span><span aria-live="polite">' + (sums.total === 0 ? 'Free' : ghs(sums.total)) +
           (sums.total ? '<small>' + esc(H.fmt.usd(sums.total)) + '</small>' : '') + '</span></div>';
       }
@@ -1261,35 +1410,11 @@
       input.focus(); input.select();
     }
 
-    /* ---- promo code: HAUS10, once ---- */
-    function lockPromo() {
-      var input = $('#bk-promo'), go = $('#bk-promo-go');
-      if (!input) return;
-      input.value = 'HAUS10'; input.disabled = true; go.disabled = true; go.textContent = 'Applied';
-      input.setAttribute('aria-invalid', 'false');
-      note($('#bk-promo-msg'), 'HAUS10 applied: 10 percent off tickets.', 'good');
-    }
-    function tryPromo() {
-      var input = $('#bk-promo'), msg = $('#bk-promo-msg');
-      if (!input || order.promo) return;
-      var typed = input.value.trim().toUpperCase();
-      if (!typed) { note(msg, 'Enter a code first.', 'bad'); input.focus(); return; }
-      if (typed !== 'HAUS10') {
-        input.setAttribute('aria-invalid', 'true');
-        note(msg, 'That code is not valid', 'bad');
-        input.focus(); input.select();
-        return;
-      }
-      order.promo = true;
-      lockPromo(); sync();
-    }
-
     /* ---- panel events (delegated, so they survive a rebuild) ---- */
     book.addEventListener('click', function (e) {
       var btn = e.target.closest('button');
       if (!btn || btn.disabled) return;
       if (btn.id === 'bk-code-go') { tryInvite(); return; }
-      if (btn.id === 'bk-promo-go') { tryPromo(); return; }
       if (btn.id === 'bk-go') { openCheckout(); return; }
       if (!btn.hasAttribute('data-step')) return;
 
@@ -1326,16 +1451,16 @@
     });
     book.addEventListener('input', function (e) {
       if (e.target.id === 'bk-notes') order.notes = e.target.value;
-      if (e.target.id === 'bk-promo') { e.target.removeAttribute('aria-invalid'); note($('#bk-promo-msg'), ''); }
     });
     book.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
       if (e.target.id === 'bk-code') { e.preventDefault(); tryInvite(); }
-      if (e.target.id === 'bk-promo') { e.preventDefault(); tryPromo(); }
     });
 
     /* ---- checkout sheet ---- */
     var sheet = null, panel = null, paying = false, bought = false;
+    var shown = null;                         /* the total and code the drawer last showed */
+    var promoTries = 0, promoLockUntil = 0;
 
     /* Is the order still possible right now? Returns a message if not. */
     function blocker() {
@@ -1366,8 +1491,22 @@
         sheet.innerHTML = '<div class="sheet__backdrop" data-sheet-close></div><div class="sheet__panel glass glass--light" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>';
         document.body.appendChild(sheet);
         panel = $('.sheet__panel', sheet);
-        sheet.addEventListener('click', function (e) { if (e.target.closest('[data-sheet-close]') && !paying) Layer.close(); });
+        sheet.addEventListener('click', function (e) {
+          if (paying) return;
+          if (e.target.closest('[data-sheet-close]')) { Layer.close(); return; }
+          var btn = e.target.closest('button');
+          if (!btn || btn.disabled) return;
+          if (btn.id === 'co-promo-go') applyPromo();
+          else if (btn.id === 'co-promo-off') removePromo();
+        });
         sheet.addEventListener('change', function (e) { if (e.target.name === 'pay') syncPay(); });
+        sheet.addEventListener('input', function (e) {
+          if (e.target.id === 'co-promo') { e.target.removeAttribute('aria-invalid'); note($('#co-promo-msg'), ''); }
+        });
+        /* Enter in the promo box applies the code; it must not send the payment. */
+        sheet.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && e.target.id === 'co-promo') { e.preventDefault(); applyPromo(); }
+        });
         sheet.addEventListener('submit', function (e) { if (e.target.id === 'co-form') { e.preventDefault(); pay(e.target); } });
       }
       bought = false;
@@ -1380,14 +1519,26 @@
       });
     }
 
+    /* Every name here comes from the event record or the promo list, escaped. */
+    function sumRows(sums) {
+      var slot = slotById(order.slot), html = '';
+      sums.lines.forEach(function (l) {
+        html += '<div class="sum__line"><span>' + l.qty + ' × ' + esc(l.name) + (slot ? ' · ' + esc(slot.label) + ' ' + esc(slot.time) : '') + '</span><span>' + esc(H.fmt.money(l.qty * l.price)) + '</span></div>';
+      });
+      sums.addons.forEach(function (a) {
+        html += '<div class="sum__line"><span>' + a.qty + ' × ' + esc(a.name) + '</span><span>' + esc(H.fmt.money(a.qty * a.price)) + '</span></div>';
+      });
+      if (sums.discount) html += '<div class="sum__line sum__line--off"><span>Promo code ' + esc(sums.promo) + '</span><span>' + ghs(sums.discount) + ' off</span></div>';
+      return html + '<div class="sum__total"><span>' + (sums.discount ? 'New total' : 'Total') + '</span><span aria-live="polite">' + (sums.total === 0 ? 'Free' : ghs(sums.total)) +
+        (sums.total ? '<small>' + esc(H.fmt.usd(sums.total)) + '</small>' : '') + '</span></div>';
+    }
+
     function drawCheckout() {
-      var sums = totals(), free = sums.total === 0, slot = slotById(order.slot);
-      var recap = sums.lines.map(function (l) { return l.qty + ' × ' + esc(l.name); })
-        .concat(sums.addons.map(function (a) { return a.qty + ' × ' + esc(a.name); })).join(', ');
+      var sums = totals(), slot = slotById(order.slot);
       panel.innerHTML =
         '<div class="sheet__grab" aria-hidden="true"></div>' +
         '<div class="sheet__head"><h2 class="h3" id="sheet-title" tabindex="-1">Your details</h2>' + closeIcon() + '</div>' +
-        '<div class="sheet__recap"><b>' + esc(ev.title) + '</b><span>' + esc(H.fmt.when(ev)) + (slot ? ' · ' + esc(slot.label) + ' ' + esc(slot.time) : '') + ' · ' + esc(ev.room) + '</span><span>' + recap + '</span></div>' +
+        '<div class="sheet__recap"><b>' + esc(ev.title) + '</b><span>' + esc(H.fmt.when(ev)) + (slot ? ' · ' + esc(slot.label) + ' ' + esc(slot.time) : '') + ' · ' + esc(ev.room) + '</span></div>' +
         '<form class="form" id="co-form" novalidate>' +
           '<div class="sheet__step form">' +
             '<div class="field"><label for="co-name">Full name</label><input class="input" id="co-name" name="name" type="text" autocomplete="name" maxlength="80" required></div>' +
@@ -1396,7 +1547,7 @@
             '<div class="field"><label for="co-email">Email <span class="field__opt">(optional)</span></label><input class="input" id="co-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120"></div>' +
             '<p class="sheet__fine">This is guest checkout. An account is optional, and you can make one later to keep your tickets together.</p>' +
           '</div>' +
-          '<fieldset class="sheet__step field" id="co-pay"' + (free ? ' hidden' : '') + '><legend class="label">How to pay</legend>' +
+          '<fieldset class="sheet__step field" id="co-pay"><legend class="label">How to pay</legend>' +
             '<div class="sheet__pay">' +
               '<label class="opt"><input class="vh" type="radio" name="pay" value="momo" checked><span class="opt__box"><b>Mobile Money</b><small>MTN, Telecel, AT</small></span></label>' +
               '<label class="opt"><input class="vh" type="radio" name="pay" value="card"><span class="opt__box"><b>Card</b><small>Visa, Mastercard</small></span></label>' +
@@ -1408,14 +1559,82 @@
             '</div>' +
             '<p class="sheet__fine" id="co-pay-note" style="margin-top:14px"></p>' +
           '</fieldset>' +
+          (sums.gross > 0 ? '<div class="sheet__step" id="co-promo-box">' +
+            '<label class="book__legend" for="co-promo">Promo code <span class="field__opt">(optional)</span></label>' +
+            '<div class="inline-form" id="co-promo-form">' +
+              '<input class="input" id="co-promo" name="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" aria-describedby="co-promo-msg">' +
+              '<button class="btn btn--ghost" type="button" id="co-promo-go">Apply</button></div>' +
+            '<div class="promo__on" id="co-promo-on" hidden><span id="co-promo-name"></span><button type="button" id="co-promo-off">Remove</button></div>' +
+            '<p class="book__note" id="co-promo-msg" aria-live="polite"></p>' +
+          '</div>' : '') +
           '<div class="sheet__step">' +
-            '<button class="btn btn--block" type="submit" id="co-go">' + (free ? 'Confirm, free entry' : 'Pay ' + ghs(sums.total)) + '</button>' +
+            '<div class="sum" id="co-sum"></div>' +
+            '<p class="book__note" id="co-alert" data-tone="bad" role="status" hidden></p>' +
+            '<button class="btn btn--block" type="submit" id="co-go" style="margin-top:20px"></button>' +
             '<p class="book__fine">Demonstration: no money moves.</p>' +
           '</div>' +
         '</form>';
       Forms.liveFix($('#co-form'));
+      drawCoSum();
       syncPay();
     }
+
+    /* The order summary inside the drawer. It is redrawn on its own, so
+       applying or removing a code never clears what the guest has typed. */
+    function drawCoSum(alert) {
+      var box = $('#co-sum');
+      if (!box) return;
+      var dropped = false;
+      if (order.promo && !totals().promo) { order.promo = ''; dropped = true; sync(); }
+      var sums = totals(), free = sums.total === 0, on = $('#co-promo-on');
+      box.innerHTML = sumRows(sums);
+      shown = { total: sums.total, promo: sums.promo };
+      $('#co-go').textContent = free ? 'Confirm, free entry' : 'Pay ' + ghs(sums.total);
+      $('#co-pay').hidden = free;
+      if (on) {
+        on.hidden = !sums.promo;
+        $('#co-promo-form').hidden = !!sums.promo;
+        $('#co-promo-name').textContent = sums.promo ? sums.promo + ' applied, ' + ghs(sums.discount) + ' off' : '';
+        if (dropped) note($('#co-promo-msg'), 'That code is no longer active, so it has been taken off.', 'bad');
+      }
+      note($('#co-alert'), alert || '', 'bad');
+    }
+
+    /* ---- promo code: checked against the codes kept in the dashboard ---- */
+    function applyPromo() {
+      var input = $('#co-promo'), msg = $('#co-promo-msg');
+      if (!input || paying || input.closest('[hidden]')) return;
+      var wait = Math.ceil((promoLockUntil - Date.now()) / 1000);
+      if (wait > 0) { note(msg, 'Too many tries. You can try again in ' + plural(wait, 'second', 'seconds') + '.', 'bad'); return; }
+      var typed = input.value.trim().toUpperCase();
+      if (!typed) { note(msg, 'Enter a code first.', 'bad'); input.focus(); return; }
+      var gross = totals().gross;
+      var hit = /^[A-Z0-9]{1,16}$/.test(typed) ? H.store.findPromo(typed) : null;
+      var off = hit ? clamp(Math.round(Number(H.store.discount(hit, gross)) || 0), 0, gross) : 0;
+      if (!hit || off <= 0) {
+        if (!hit && ++promoTries >= 6) { promoTries = 0; promoLockUntil = Date.now() + 30000; }
+        input.setAttribute('aria-invalid', 'true');
+        note(msg, hit ? 'That code does not take anything off this order.' : 'That code is not valid. Check the spelling and try again.', 'bad');
+        input.focus(); input.select();
+        return;
+      }
+      promoTries = 0;
+      order.promo = String(hit.code);
+      input.value = ''; input.removeAttribute('aria-invalid');
+      sync(); drawCoSum();
+      note(msg, 'Code applied. Check the new total below.', 'good');
+      var undo = $('#co-promo-off');
+      if (undo) undo.focus();
+    }
+    function removePromo() {
+      if (paying) return;
+      order.promo = '';
+      sync(); drawCoSum();
+      note($('#co-promo-msg'), 'Code removed.', '');
+      var input = $('#co-promo');
+      if (input) input.focus();
+    }
+
     function syncPay() {
       var form = $('#co-form'); if (!form) return;
       var card = Forms.value(form, 'pay') === 'card';
@@ -1426,8 +1645,17 @@
     }
 
     function pay(form) {
-      if (paying || !Forms.validate(form)) return;
-      var sums = totals(), free = sums.total === 0;
+      if (paying) return;
+      /* A code typed but not applied is easy to miss, so apply it first and
+         let the guest see the new total before paying. */
+      var typed = $('#co-promo');
+      if (typed && !typed.closest('[hidden]') && typed.value.trim()) { applyPromo(); return; }
+      if (!Forms.validate(form)) return;
+      /* The order and the code are checked again at the moment of payment. */
+      var sums = totals();
+      if (order.promo && !sums.promo) { drawCoSum('Your promo code is no longer active. Please check the total, then confirm again.'); return; }
+      if (!shown || shown.total !== sums.total || shown.promo !== sums.promo) { drawCoSum('The total has changed. Please check it, then confirm again.'); return; }
+      var free = sums.total === 0;
       var guest = {
         name: Forms.value(form, 'name'), phone: Forms.cleanPhone(Forms.value(form, 'phone')), email: Forms.value(form, 'email'),
         pay: free ? 'free' : (Forms.value(form, 'pay') === 'card' ? 'card' : 'momo'),
@@ -1442,27 +1670,35 @@
       $('#sheet-title').focus();
 
       setTimeout(function () {
-        var saved = null, stop = '';
+        var saved = null, stop = '', done = sums;
         try {
-          stop = blocker();             /* someone else may have taken the places meanwhile */
+          /* Someone else may have taken the places meanwhile, the event may
+             have been removed, or the code may have been switched off. */
+          stop = gone ? 'This event is no longer listed.' : blocker();
+          if (!stop) {
+            done = totals();
+            if (done.total !== sums.total || done.promo !== sums.promo) stop = 'The total changed while you were paying.';
+          }
           if (!stop) {
             var slot = slotById(order.slot);
             var booking = {
               eventId: ev.id,
-              lines: sums.lines.map(function (l) { return { id: l.id, name: l.name, qty: l.qty, price: l.price }; }),
-              addons: sums.addons.map(function (a) { return { id: a.id, name: a.name, qty: a.qty, price: a.price }; }),
-              slot: order.slot || null, total: sums.total,
+              lines: done.lines.map(function (l) { return { id: l.id, name: l.name, qty: l.qty, price: l.price }; }),
+              addons: done.addons.map(function (a) { return { id: a.id, name: a.name, qty: a.qty, price: a.price }; }),
+              slot: order.slot || null, total: done.total,
               name: guest.name, phone: guest.phone, email: guest.email, pay: guest.pay,
               source: 'Website', notes: order.notes.trim()
             };
             if (slot) booking.slotLabel = slot.label + ' ' + slot.time;
             if (guest.network) booking.network = guest.network;
-            if (sums.discount) { booking.promo = 'HAUS10'; booking.discount = sums.discount; }
+            if (done.promo && done.discount > 0) { booking.promo = done.promo; booking.discount = done.discount; }
             /* Clear the order first: saving tells this page to redraw at once. */
-            order.qty = {}; order.addons = {}; order.slot = ''; order.notes = ''; order.promo = false;
+            order.qty = {}; order.addons = {}; order.slot = ''; order.notes = ''; order.promo = '';
             order.guests = kind === 'rsvp' ? 1 : 0;
             builtAs = '';
             saved = H.store.addBooking(booking);
+            /* Counted once, and only for a booking that was really saved. */
+            if (saved && booking.promo) { try { H.store.usePromo(booking.promo); } catch (err) { /* the booking stands */ } }
           }
         } catch (err) {
           stop = 'The booking could not be saved.';
@@ -1471,13 +1707,14 @@
         paying = false;
         if (!saved) {
           Layer.close();
+          if (gone) { toast('This event is no longer listed. Nothing was charged.'); return; }
           normalise(); refresh();
           note($('#bk-alert'), stop + ' Nothing was charged. Please choose again.', 'bad');
           return;
         }
         bought = true;
         refresh();
-        drawTicket(saved, sums);
+        drawTicket(saved, done);
       }, free ? 900 : 1600);
     }
 
@@ -1496,6 +1733,7 @@
           '<div class="ticket__body"><dl>' +
             '<div><dt>Guest</dt><dd>' + esc(b.name) + '</dd></div>' +
             '<div><dt>' + (byGuests ? 'Booking' : 'Tickets') + '</dt><dd>' + lines + '</dd></div>' +
+            (b.promo ? '<div><dt>Promo code</dt><dd>' + esc(b.promo) + ', ' + ghs(Number(b.discount) || 0) + ' off</dd></div>' : '') +
             '<div><dt>Paid</dt><dd>' + (b.total === 0 ? 'Free entry' : ghs(b.total) + (b.pay === 'card' ? ' · card' : ' · mobile money')) + '</dd></div>' +
             '<div><dt>Reference</dt><dd class="ticket__ref">' + esc(b.ref) + '</dd></div>' +
           '</dl>' + (qr ? '<div class="ticket__qr">' + qr + '</div>' : '') + '</div>' +
@@ -1507,9 +1745,10 @@
       $('#sheet-title').focus();
     }
 
-    /* ---- more at the house ---- */
+    /* ---- more like this: the same kind of evening first ---- */
     function drawMore(quiet) {
-      var others = upcoming().filter(function (e) { return e.id !== ev.id; }).slice(0, 3);
+      var all = upcoming().filter(function (e) { return e.id !== ev.id; });
+      var others = all.filter(function (e) { return e.cat === ev.cat; }).concat(all.filter(function (e) { return e.cat !== ev.cat; })).slice(0, 4);
       $('#more-section').hidden = !others.length;
       if (others.length) fillRail($('#more-rail'), others, quiet);
     }
@@ -1522,6 +1761,7 @@
         /* Removed or archived by the team while this page was open. */
         if (!H.eventById(ev.id) || H.store.eventState(ev.id) === 'archived') {
           gone = true;
+          if (barIo) barIo.disconnect();
           if (sheet && Layer.el() === sheet && !paying) Layer.close(true);
           showMissingEvent();
           return;
@@ -1529,24 +1769,47 @@
         var changed = builtAs.indexOf('open') === 0 && normalise();
         refresh();
         if (changed && !paying && !bought) note($('#bk-alert'), 'Availability has just changed, so your selection was adjusted.', 'bad');
+        /* An open drawer follows the order, so a changed total or a code that
+           was switched off is seen before anyone pays. */
+        if (sheet && Layer.el() === sheet && !paying && !bought) {
+          if (blocker()) { Layer.close(); toast('That order can no longer be placed. Please choose again.'); }
+          else drawCoSum(changed ? 'Availability has just changed, so your order was adjusted. Please check it.' : '');
+        }
         drawMore(true);
       });
     });
 
     refresh();
     drawMore(false);
+    Reveal.scan(hero);
     Reveal.scan(view);
   }
 
   /* ------------------------------------------------------- 10. The Space */
   function initSpace() {
     run('space rooms', function () {
-      $('#room-cards').innerHTML = H.spaces.map(function (s, i) {
-        return '<article class="room reveal" style="--i:' + Math.min(i, 4) + '">' +
-          '<div class="poster poster--bare" data-cat="private">' + H.art('private', s.motif) + '</div>' +
-          '<div class="room__body"><p class="label">0' + (i + 1) + '</p><h3 class="h3">' + esc(s.name) + '</h3><p>' + esc(s.uses) + '</p>' +
-          '<p class="room__cap"><span><b>' + Number(s.seated) + '</b> seated</span><span><b>' + Number(s.standing) + '</b> standing</span></p></div></article>';
+      var box = $('#room-cards');
+      box.innerHTML = H.spaces.map(function (s, i) {
+        var uses = String(s.uses || '').split(',').map(function (u) { return u.trim(); }).filter(Boolean);
+        var plain = IMG_NAME.test(s.img || '');
+        return '<article class="spread reveal' + (i % 2 ? ' spread--flip' : '') + '" id="room-' + esc(s.id) + '">' +
+          '<figure class="frame frame--wide spread__media"><img src="' + esc(H.img(s.img, true)) + '"' +
+            (plain ? ' srcset="' + esc(H.img(s.img, true)) + ' 760w, ' + esc(H.img(s.img)) + ' 1600w" sizes="(min-width: 900px) 56vw, 92vw"' : '') +
+            ' alt="' + esc(s.name) + ' at Bēsia Haus" loading="lazy" decoding="async" width="1600" height="1000"><figcaption>' + esc(s.name) + '</figcaption></figure>' +
+          '<div class="spread__body"><span class="macron"></span><p class="label">Room 0' + (i + 1) + '</p><h3 class="h2">' + esc(s.name) + '</h3>' +
+            '<p class="deck">' + esc(s.line) + '</p>' +
+            '<p class="caps"><span><b data-count="' + Number(s.seated) + '">' + Number(s.seated) + '</b> seated</span><span><b data-count="' + Number(s.standing) + '">' + Number(s.standing) + '</b> standing</span></p>' +
+            (uses.length ? '<ul class="uses" aria-label="Good for">' + uses.map(function (u) { return '<li class="chip">' + esc(u.charAt(0).toUpperCase() + u.slice(1)) + '</li>'; }).join('') + '</ul>' : '') +
+            '<a class="btn" href="#hire" data-room="' + esc(s.name) + '">Enquire about this room</a>' +
+          '</div></article>';
       }).join('');
+      /* "Enquire about this room" goes to the form with that room ticked. */
+      box.addEventListener('click', function (e) {
+        var link = e.target.closest('[data-room]');
+        if (!link) return;
+        var name = link.getAttribute('data-room'), input = $('#hire-rooms input' + attrSel('value', name));
+        if (input) { input.checked = true; toast(name + ' is ticked in the form'); }
+      });
     });
 
     run('space form', function () {
@@ -1585,12 +1848,24 @@
     }
 
     run('beauty services', function () {
+      /* A photograph for each service: file, width, height, what it shows. */
+      var PHOTO = {
+        fusion: ['cover-studio-arches', 967, 1280, 'Long, glossy dark hair seen from behind in the studio'],
+        treat: ['look-consultation', 854, 1280, 'A stylist taking notes beside a seated guest during a consultation'],
+        lash: ['editorial-white-terracotta', 1032, 1280, 'A woman in a white ruffled dress, in profile against a terracotta backdrop'],
+        style: ['cover-afro-crown', 854, 1280, 'A portrait of a woman with a full, rounded afro']
+      };
       $('#svc-grid').innerHTML = H.beauty.map(function (s, i) {
-        return '<article class="svc reveal" style="--i:' + Math.min(i, 4) + '"><span class="macron"></span>' +
-          '<h3 class="h3">' + esc(s.name) + '</h3><p>' + esc(s.line) + '</p>' +
-          (s.consult ? '<span class="pill pill--brass">Consultation first</span>' : '') +
-          '<div class="svc__meta"><b>From ' + esc(H.fmt.money(s.from)) + '</b><small>' + esc(H.fmt.usd(s.from)) + ' · ' + esc(duration(s.mins)) + '</small></div>' +
-          '<a class="link-arrow" href="#request" data-pick="' + esc(s.id) + '">Request this</a></article>';
+        var p = Object.prototype.hasOwnProperty.call(PHOTO, s.id) ? PHOTO[s.id] : PHOTO.style;
+        var usd = H.fmt.usd(s.from);
+        return '<article class="svc reveal" style="--i:' + Math.min(i, 4) + '">' +
+          '<div class="svc__img"><img src="' + esc(H.asset('assets/img/' + p[0] + '.webp')) + '" alt="' + esc(p[3]) + '" loading="lazy" decoding="async" width="' + p[1] + '" height="' + p[2] + '">' +
+            (s.consult ? '<span class="pill pill--dark">Consultation first</span>' : '') + '</div>' +
+          '<div class="svc__body"><h3 class="svc__name">' + esc(s.name) + '</h3><p class="svc__line">' + esc(s.line) + '</p>' +
+            '<p class="svc__price">From ' + esc(H.fmt.money(s.from)) + '</p>' +
+            '<p class="svc__time">' + (usd ? esc(usd.charAt(0).toUpperCase() + usd.slice(1)) + '. ' : '') + 'Allow ' + esc(duration(s.mins)) + '.</p>' +
+            '<a class="btn btn--block" href="#request" data-pick="' + esc(s.id) + '">Request this</a>' +
+          '</div></article>';
       }).join('');
     });
 
@@ -1686,6 +1961,10 @@
   run('rails', initRailNav);
   run('tilt', initTilt);
   run('actions', initActions);
+  run('films', function () {
+    if (window.innerWidth >= 700) return;
+    $$('video.film[data-src-sm]').forEach(function (v) { v.setAttribute('data-src', v.getAttribute('data-src-sm')); });
+  });
 
   var PAGES = { 'home': initHome, 'whats-on': initWhatsOn, 'event': initEvent, 'space': initSpace, 'beauty': initBeauty, 'partners': initPartners };
   if (H && PAGES[page]) {

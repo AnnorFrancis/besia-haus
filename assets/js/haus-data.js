@@ -23,14 +23,28 @@
     email: 'hello@besia.co'
   };
 
+  /* Every page (website, /app/, /admin/) finds the shared photographs from
+     wherever this file was loaded, so the same card works in all three. */
+  var BASE = (function () {
+    try { var src = document.currentScript && document.currentScript.src; if (src) return src.replace(/assets\/js\/haus-data\.js.*$/, ''); } catch (err) { /* fall through */ }
+    return '';
+  })();
+  function asset(path) { return BASE + path; }
+  /* img('ev-sound-bath') → full size · img('ev-sound-bath', true) → small */
+  function img(name, small) {
+    if (!name) name = 'hero-table';
+    if (/^(data:|https?:|\/|\.)/.test(name) || name.indexOf('/') > -1) return name;
+    return asset('assets/img/haus/' + name + (small ? '-sm' : '') + '.webp');
+  }
+
   var CATEGORIES = [
-    { id: 'programming', name: 'Haus Programming', short: 'Programming', colour: '#C79A5E', line: 'Talks, listening sessions, pop-ups and markets.' },
-    { id: 'night-salon', name: 'Night Salon',      short: 'Night Salon', colour: '#8A2F5E', line: 'Music, DJs and late conversation.' },
-    { id: 'wellness',    name: 'Haus Wellness',    short: 'Wellness',    colour: '#6E8A5B', line: 'Yoga, Pilates and sound baths.' },
-    { id: 'table',       name: 'Haus Table',       short: 'Table',       colour: '#B4512F', line: 'Supper clubs and long lunches.' },
-    { id: 'studio',      name: 'Haus Studio',      short: 'Studio',      colour: '#3D4F8C', line: 'Workshops where you make something.' },
-    { id: 'private',     name: 'Haus Private',     short: 'Private',     colour: '#5A4636', line: 'The house, hired for your own occasion.' },
-    { id: 'beauty',      name: 'Bēsia Beauty',     short: 'Beauty',      colour: '#D9A08A', line: 'Hair, lashes and treatments, by appointment.' }
+    { id: 'programming', img: 'cat-programming', name: 'Haus Programming', short: 'Programming', colour: '#C79A5E', line: 'Talks, listening sessions, pop-ups and markets.' },
+    { id: 'night-salon', img: 'cat-night-salon', name: 'Night Salon',      short: 'Night Salon', colour: '#8A2F5E', line: 'Music, DJs and late conversation.' },
+    { id: 'wellness', img: 'cat-wellness', name: 'Haus Wellness',    short: 'Wellness',    colour: '#6E8A5B', line: 'Yoga, Pilates and sound baths.' },
+    { id: 'table', img: 'cat-table', name: 'Haus Table',       short: 'Table',       colour: '#B4512F', line: 'Supper clubs and long lunches.' },
+    { id: 'studio', img: 'cat-studio', name: 'Haus Studio',      short: 'Studio',      colour: '#3D4F8C', line: 'Workshops where you make something.' },
+    { id: 'private', img: 'cat-private', name: 'Haus Private',     short: 'Private',     colour: '#5A4636', line: 'The house, hired for your own occasion.' },
+    { id: 'beauty', img: 'studio-lounge', name: 'Bēsia Beauty',     short: 'Beauty',      colour: '#D9A08A', line: 'Hair, lashes and treatments, by appointment.' }
   ];
 
   /* ---- dates: always in the near future, so the demo never looks stale ---- */
@@ -44,7 +58,7 @@
 
   var EVENTS = [
     {
-      id: 'night-salon-04', cat: 'night-salon', kind: 'ticket', no: 'No. 04', featured: true,
+      id: 'night-salon-04', img: 'ev-night-salon-04', cat: 'night-salon', kind: 'ticket', no: 'No. 04', featured: true,
       title: 'Night Salon: Highlife, Rewired', posterTitle: 'Highlife, <b>Rewired</b>',
       line: 'Four selectors rework the highlife songbook for a small room. Doors at eight.',
       body: 'Night Salon is the house after dark: one room, one sound system, a hundred guests. This edition hands the highlife songbook to four selectors and asks them to take it somewhere new. Come early, the terrace bar opens at seven.',
@@ -61,7 +75,7 @@
       policy: 'Tickets can be transferred to a friend up to two hours before doors. Refunds only if the house cancels or moves the date.'
     },
     {
-      id: 'harmattan-supper', cat: 'table', kind: 'reservation', no: 'Supper 12', featured: true,
+      id: 'harmattan-supper', img: 'ev-harmattan-supper', cat: 'table', kind: 'reservation', no: 'Supper 12', featured: true,
       title: 'The Long Table: Harmattan Supper', posterTitle: 'The Long Table: <b>Harmattan Supper</b>',
       line: 'Six courses for the dry season, served at one table of twenty four.',
       body: 'One long table, twenty four seats and a menu written for harmattan: smoke, citrus, millet and slow fire. You sit with people you have not met yet. Dietary needs are taken when you reserve and the kitchen plans around them.',
@@ -74,7 +88,7 @@
       policy: 'A seat is yours once paid. Change or cancel requests go to the team up to 72 hours before; later than that a seat can be passed to a friend.'
     },
     {
-      id: 'sound-bath', cat: 'wellness', kind: 'ticket', no: 'Sundays',
+      id: 'sound-bath', img: 'ev-sound-bath', cat: 'wellness', kind: 'ticket', no: 'Sundays',
       title: 'Sunday Sound Bath', posterTitle: 'Sunday <b>Sound Bath</b>',
       line: 'Seventy five minutes of bowls, gongs and stillness. Eighteen mats only.',
       body: 'A slow close to the week. Lie down, get warm, and let seventy five minutes of crystal bowls and gongs do the work. Mats, bolsters and blankets are laid out for you. Arrive ten minutes early; the door closes when the first bowl sounds.',
@@ -86,7 +100,7 @@
       policy: 'Places are limited. Cancel up to 24 hours before for a credit on your account.'
     },
     {
-      id: 'slow-flow', cat: 'wellness', kind: 'ticket', no: 'Saturdays',
+      id: 'slow-flow', img: 'ev-slow-flow', cat: 'wellness', kind: 'ticket', no: 'Saturdays',
       title: 'Slow Flow Yoga on the Terrace', posterTitle: 'Slow Flow <b>on the Terrace</b>',
       line: 'An unhurried hour of yoga before the city wakes. All levels.',
       body: 'Sixty minutes of slow, steady movement on the terrace while the morning is still cool. Suitable for every level. Mats are provided, coffee is not far away.',
@@ -97,7 +111,7 @@
       policy: 'Cancel up to 12 hours before for a credit on your account.'
     },
     {
-      id: 'mat-pilates', cat: 'wellness', kind: 'ticket', no: 'Wednesdays',
+      id: 'mat-pilates', img: 'ev-mat-pilates', cat: 'wellness', kind: 'ticket', no: 'Wednesdays',
       title: 'Mat Pilates, Small Group', posterTitle: 'Mat Pilates, <b>Small Group</b>',
       line: 'Ten places, close attention. This week is full: join the waitlist.',
       body: 'A precise, small group class with hands on correction. Ten places only, which is why it fills. Join the waitlist and the app tells you the moment a place opens, with thirty minutes to claim it.',
@@ -108,7 +122,7 @@
       policy: 'Cancel up to 12 hours before so the next person on the waitlist can take your place.'
     },
     {
-      id: 'clay-and-wine', cat: 'studio', kind: 'ticket', no: 'Workshop',
+      id: 'clay-and-wine', img: 'ev-clay-and-wine', cat: 'studio', kind: 'ticket', no: 'Workshop',
       title: 'Clay and Wine: Hand Building', posterTitle: 'Clay and Wine: <b>Hand Building</b>',
       line: 'Make two pieces by hand, glass in reach. Fired and ready in two weeks.',
       body: 'Three hours at the bench with a ceramicist. You will pinch, coil and slab your way to two finished pieces, with a glass of something good beside you. We fire and glaze them and tell you when to collect.',
@@ -120,7 +134,7 @@
       policy: 'Places can be passed to a friend at any time. Refunds up to five days before.'
     },
     {
-      id: 'listening-room', cat: 'programming', kind: 'ticket', no: 'Vol. 07',
+      id: 'listening-room', img: 'ev-listening-room', cat: 'programming', kind: 'ticket', no: 'Vol. 07',
       title: 'The Listening Room: Vinyl Sunday', posterTitle: 'The Listening Room: <b>Vinyl Sunday</b>',
       line: 'One album, start to finish, on a proper system. Phones away.',
       body: 'An album played in full, in the dark, on a system that deserves it. A short introduction, forty minutes of listening, then the bar and the conversation. This volume is announced at the door.',
@@ -131,7 +145,7 @@
       policy: 'Refunds up to 48 hours before.'
     },
     {
-      id: 'makers-market', cat: 'programming', kind: 'rsvp', no: 'Pop up',
+      id: 'makers-market', img: 'ev-makers-market', cat: 'programming', kind: 'rsvp', no: 'Pop up',
       title: 'December Makers Market', posterTitle: 'December <b>Makers Market</b>',
       line: 'Twenty independent makers, one afternoon, free to enter.',
       body: 'Ceramics, cloth, scent, print and things to eat, from twenty independent makers chosen by the house. Entry is free; tell us you are coming so we can plan the door.',
@@ -142,7 +156,7 @@
       policy: 'Free entry. Your name is on the door list.'
     },
     {
-      id: 'in-conversation', cat: 'programming', kind: 'invite', no: 'By invitation',
+      id: 'in-conversation', img: 'ev-in-conversation', cat: 'programming', kind: 'invite', no: 'By invitation',
       title: 'In Conversation: Women Building Accra', posterTitle: 'In Conversation: <b>Women Building Accra</b>',
       line: 'An evening for forty invited guests. Enter your invitation code to reply.',
       body: 'Three founders, one moderator and forty invited guests. This evening is by invitation; if you have received a code, enter it to reply and choose your seat.',
@@ -153,7 +167,7 @@
       policy: 'Invitations are personal and cannot be passed on.'
     },
     {
-      id: 'slow-brunch', cat: 'table', kind: 'reservation', no: 'Sundays',
+      id: 'slow-brunch', img: 'ev-slow-brunch', cat: 'table', kind: 'reservation', no: 'Sundays',
       title: 'Slow Sunday Brunch', posterTitle: 'Slow Sunday <b>Brunch</b>',
       line: 'A set brunch on the terrace. Three sittings, tables of two to six.',
       body: 'A short set menu, good coffee, records playing. Choose a sitting and tell us how many of you there are; the terrace takes care of the rest.',
@@ -176,11 +190,11 @@
   ];
 
   var SPACES = [
-    { id: 'main',    name: 'The Main Room',   seated: 60, standing: 120, uses: 'Music, talks, launches, dinners', motif: 'arch' },
-    { id: 'terrace', name: 'The Terrace',     seated: 30, standing: 50,  uses: 'Brunch, yoga, cocktails at dusk', motif: 'sun' },
-    { id: 'dining',  name: 'The Dining Room', seated: 24, standing: 35,  uses: 'Supper clubs and private dinners', motif: 'table' },
-    { id: 'garden',  name: 'The Garden Room', seated: 18, standing: 25,  uses: 'Wellness, small workshops', motif: 'rings' },
-    { id: 'studio',  name: 'The Studio',      seated: 14, standing: 20,  uses: 'Making, shoots, classes', motif: 'steps' }
+    { id: 'main', img: 'room-main', name: 'The Main Room',   seated: 60, standing: 120, uses: 'Music, talks, launches, dinners', line: 'The big room. A sound system, a bar along one wall and space for a hundred and twenty.', motif: 'arch' },
+    { id: 'terrace', img: 'room-terrace', name: 'The Terrace',     seated: 30, standing: 50,  uses: 'Brunch, yoga, cocktails at dusk', line: 'Open air, string lights and the evening breeze. Mornings for yoga, dusk for cocktails.', motif: 'sun' },
+    { id: 'dining', img: 'room-dining', name: 'The Dining Room', seated: 24, standing: 35,  uses: 'Supper clubs and private dinners', line: 'One long table, candlelight and a kitchen close by. Made for supper clubs.', motif: 'table' },
+    { id: 'garden', img: 'room-garden', name: 'The Garden Room', seated: 18, standing: 25,  uses: 'Wellness, small workshops', line: 'Quiet, green and warm. Eighteen mats, or a workshop for a small group.', motif: 'rings' },
+    { id: 'studio', img: 'room-studio', name: 'The Studio',      seated: 14, standing: 20,  uses: 'Making, shoots, classes', line: 'Good light, big tables and a sink. For making things, shoots and classes.', motif: 'steps' }
   ];
 
   /* The eight steps every hire and partner booking moves through. */
@@ -207,40 +221,58 @@
     }
   };
 
-  /* ---------------------------------------------------------------- posters */
-  var MOTIFS = {
-    arch: '<path d="M60 500V250a140 140 0 0 1 280 0v250" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M100 500V255a100 100 0 0 1 200 0v245" fill="AC" opacity=".9"/><path d="M140 500V262a60 60 0 0 1 120 0v238" fill="BG"/>',
-    sun: '<circle cx="200" cy="330" r="150" fill="AC" opacity=".92"/><g stroke="currentColor" stroke-width="1.5" opacity=".45"><path d="M0 330h400M0 362h400M0 394h400M0 426h400M0 458h400"/></g><rect y="330" width="400" height="170" fill="BG" opacity=".78"/>',
-    rings: '<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="200" cy="250" r="40" opacity=".9"/><circle cx="200" cy="250" r="80" opacity=".7"/><circle cx="200" cy="250" r="120" opacity=".5"/><circle cx="200" cy="250" r="160" opacity=".35"/><circle cx="200" cy="250" r="200" opacity=".22"/><circle cx="200" cy="250" r="240" opacity=".12"/></g><circle cx="200" cy="250" r="16" fill="AC"/>',
-    moon: '<circle cx="250" cy="200" r="120" fill="AC"/><circle cx="205" cy="170" r="112" fill="BG"/><g fill="currentColor" opacity=".7"><circle cx="70" cy="110" r="2.5"/><circle cx="130" cy="330" r="2"/><circle cx="330" cy="380" r="2.5"/><circle cx="60" cy="420" r="1.8"/><circle cx="345" cy="70" r="2"/></g><path d="M0 440h400" stroke="currentColor" stroke-width="1.5" opacity=".35"/>',
-    table: '<ellipse cx="200" cy="255" rx="70" ry="190" fill="AC" opacity=".95"/><g fill="BG"><circle cx="200" cy="120" r="24"/><circle cx="200" cy="190" r="24"/><circle cx="200" cy="260" r="24"/><circle cx="200" cy="330" r="24"/><circle cx="200" cy="400" r="24"/></g><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"><circle cx="100" cy="150" r="14"/><circle cx="100" cy="255" r="14"/><circle cx="100" cy="360" r="14"/><circle cx="300" cy="150" r="14"/><circle cx="300" cy="255" r="14"/><circle cx="300" cy="360" r="14"/></g>',
-    steps: '<g fill="AC"><rect x="40" y="380" width="80" height="120" opacity=".5"/><rect x="120" y="300" width="80" height="200" opacity=".65"/><rect x="200" y="220" width="80" height="280" opacity=".8"/><rect x="280" y="140" width="80" height="360" opacity=".95"/></g><circle cx="110" cy="150" r="46" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/>',
-    vinyl: '<circle cx="200" cy="260" r="170" fill="AC" opacity=".95"/><g fill="none" stroke="BG" stroke-width="1.5" opacity=".55"><circle cx="200" cy="260" r="150"/><circle cx="200" cy="260" r="130"/><circle cx="200" cy="260" r="110"/><circle cx="200" cy="260" r="90"/></g><circle cx="200" cy="260" r="58" fill="BG"/><circle cx="200" cy="260" r="7" fill="AC"/>',
-    weave: '<g fill="AC"><rect x="40" y="90" width="60" height="60"/><rect x="170" y="90" width="60" height="60" opacity=".6"/><rect x="300" y="90" width="60" height="60"/><rect x="105" y="155" width="60" height="60" opacity=".6"/><rect x="235" y="155" width="60" height="60"/><rect x="40" y="220" width="60" height="60" opacity=".8"/><rect x="170" y="220" width="60" height="60"/><rect x="300" y="220" width="60" height="60" opacity=".6"/><rect x="105" y="285" width="60" height="60"/><rect x="235" y="285" width="60" height="60" opacity=".6"/></g><g stroke="currentColor" stroke-width="1.5" opacity=".4"><path d="M40 370h320M40 386h320M40 402h320"/></g>'
-  };
-  var CAT_COLOURS = {
-    'programming': ['#1A2028', '#E2BD80'], 'night-salon': ['#40182F', '#E5A93C'], 'wellness': ['#C8D0BC', '#2E3A26'],
-    'table': ['#B4512F', '#F5D6A6'], 'studio': ['#232F54', '#E9C6B6'], 'private': ['#261D17', '#C79A5E'], 'beauty': ['#E9C6B6', '#7B3424']
-  };
-  function art(cat, motif) {
-    var c = CAT_COLOURS[cat] || CAT_COLOURS.programming;
-    var inner = (MOTIFS[motif] || MOTIFS.arch).replace(/AC/g, c[1]).replace(/BG/g, c[0]);
-    return '<svg class="poster__art" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + inner + '</svg>';
+  /* ---------------------------------------------------------------- photo cards
+     Every event, category and room wears a photograph. The sample build uses
+     free licence photography (credits in assets/img/haus/CREDITS.txt) and the
+     house's own studio photographs; the team replaces each one from the
+     dashboard as their own pictures arrive. */
+  var LIBRARY = [
+    { id: 'ev-night-salon-04', label: 'Dance floor' }, { id: 'cat-night-salon', label: 'Turntable' }, { id: 'mood-jazz', label: 'Live band' }, { id: 'hero-night', label: 'Friends at night' },
+    { id: 'ev-harmattan-supper', label: 'Long table, candles' }, { id: 'hero-table', label: 'Long table, flowers' }, { id: 'cat-table', label: 'Supper club' }, { id: 'mood-plate', label: 'Plated course' },
+    { id: 'hero-toast', label: 'Friends at dinner' }, { id: 'mood-friends', label: 'Laughing at the table' }, { id: 'mood-cheers', label: 'Cheers' }, { id: 'mood-glasses', label: 'Wine glasses' },
+    { id: 'ev-slow-brunch', label: 'Brunch table' }, { id: 'mood-brunch', label: 'Brunch plates' }, { id: 'hero-bar', label: 'At the bar' }, { id: 'mood-cocktail', label: 'Cocktail' },
+    { id: 'ev-sound-bath', label: 'Sound bath' }, { id: 'cat-wellness', label: 'Singing bowl' }, { id: 'ev-slow-flow', label: 'Yoga' }, { id: 'ev-mat-pilates', label: 'Pilates class' }, { id: 'hero-yoga', label: 'Sunrise session' },
+    { id: 'ev-clay-and-wine', label: 'At the wheel' }, { id: 'mood-clay', label: 'Clay bowl' }, { id: 'cat-studio', label: 'Painting class' }, { id: 'mood-paint', label: 'Paint and flowers' },
+    { id: 'ev-listening-room', label: 'Vinyl' }, { id: 'mood-vinyl', label: 'Record, close up' }, { id: 'ev-makers-market', label: 'Makers market' }, { id: 'mood-market', label: 'Market stall' },
+    { id: 'ev-in-conversation', label: 'In conversation' }, { id: 'cat-programming', label: 'Gathering' }, { id: 'cat-private', label: 'Private party' }, { id: 'mood-host', label: 'The host' },
+    { id: 'room-main', label: 'The Main Room' }, { id: 'room-terrace', label: 'The Terrace' }, { id: 'room-dining', label: 'The Dining Room' }, { id: 'room-garden', label: 'The Garden Room' }, { id: 'room-studio', label: 'The Studio' },
+    { id: 'mood-courtyard', label: 'Courtyard at dusk' }, { id: 'mood-dusk', label: 'Table at dusk' },
+    { id: 'studio-lounge', label: 'Bēsia lounge' }, { id: 'studio-logo-wall-2', label: 'Bēsia logo wall' }, { id: 'studio-mirror-chair', label: 'Bēsia mirror room' }, { id: 'studio-push-door', label: 'Bēsia front door' }
+  ];
+  /* The slides behind the home page. The team can reorder these in the dashboard. */
+  var HERO = [
+    { img: 'hero-table', kicker: 'Haus Table', line: 'One long table, twenty four seats.', cat: 'table' },
+    { img: 'hero-night', kicker: 'Night Salon', line: 'The house after dark.', cat: 'night-salon' },
+    { img: 'hero-toast', kicker: 'Supper clubs', line: 'Eat with people you have not met yet.', cat: 'table' },
+    { img: 'mood-courtyard', kicker: 'The Space', line: 'Five rooms, one front door.', cat: 'private' },
+    { img: 'hero-bar', kicker: 'The Terrace Bar', line: 'Open from seven, every evening.', cat: 'night-salon' }
+  ];
+  function eventImg(ev, small) {
+    if (!ev) return img('hero-table', small);
+    if (ev.img) return img(ev.img, small);
+    return img(catOf(ev.cat).img, small);
   }
-  /* poster(event, {bare, wide, tall, cls}) → HTML string */
+  /* art(cat) is kept for older calls: it now returns the category photograph. */
+  function art(cat) {
+    return '<img class="poster__img" src="' + img(catOf(cat).img, true) + '" alt="" loading="lazy" decoding="async">';
+  }
+  /* poster(event, {bare, wide, tall, large, cls}) → HTML string for a photo card */
   function poster(ev, o) {
     o = o || {};
     var cat = catOf(ev.cat);
     var cls = 'poster' + (o.bare ? ' poster--bare' : '') + (o.wide ? ' poster--wide' : '') + (o.tall ? ' poster--tall' : '') + (o.cls ? ' ' + o.cls : '');
-    return '<div class="' + cls + '" data-cat="' + ev.cat + '">' + art(ev.cat, ev.motif) +
-      '<div class="poster__top"><span class="poster__cat">' + cat.name + '</span><span class="poster__no">' + (ev.no || '') + '</span></div>' +
-      '<div class="poster__bottom"><div class="poster__title">' + (ev.posterTitle || ev.title) + '</div>' +
+    return '<div class="' + cls + '" data-cat="' + cat.id + '">' +
+      '<img class="poster__img" src="' + eventImg(ev, !(o.wide || o.large)) + '" alt="" loading="lazy" decoding="async">' +
+      '<span class="poster__shade" aria-hidden="true"></span>' +
+      '<div class="poster__top"><span class="poster__cat">' + cat.name + '</span>' + (ev.no ? '<span class="poster__no">' + ev.no + '</span>' : '') + '</div>' +
+      '<div class="poster__bottom"><div class="poster__title">' + (ev.posterTitle || ev.title || '') + '</div>' +
       (ev.start ? '<div class="poster__date">' + fmt.dayShort(ev.start) + ' ' + fmt.dateShort(ev.start) + ' · ' + fmt.time(ev.start) + '</div>' : '') +
       '</div></div>';
   }
 
   /* ---------------------------------------------------------------- store */
-  var KEYS = { bookings: 'haus.bookings.v1', enquiries: 'haus.enquiries.v1', saved: 'haus.saved.v1', profile: 'haus.profile.v1', waitlist: 'haus.waitlist.v1', beauty: 'haus.beauty.v1', events: 'haus.events.v1', eventState: 'haus.eventState.v1' };
+  var KEYS = { bookings: 'haus.bookings.v1', enquiries: 'haus.enquiries.v1', saved: 'haus.saved.v1', profile: 'haus.profile.v1', waitlist: 'haus.waitlist.v1', beauty: 'haus.beauty.v1', events: 'haus.events.v1', eventState: 'haus.eventState.v1',
+    site: 'haus.site.v1', promos: 'haus.promos.v1', inbox: 'haus.inbox.v1', activity: 'haus.activity.v1', guests: 'haus.guests.v1', subs: 'haus.subs.v1', campaigns: 'haus.campaigns.v1' };
   var listeners = [];
   var channel = null;
   try { channel = new BroadcastChannel('haus'); channel.onmessage = function (e) { fire(e.data, true); }; } catch (err) { channel = null; }
@@ -316,6 +348,41 @@
     onWaitlist: function (id) { return store.waitlist().some(function (x) { return x.eventId === id; }); },
     profile: function () { return read(KEYS.profile, null); },
     setProfile: function (p) { write(KEYS.profile, p, { type: 'profile' }); },
+    /* ---- one management system: what the team sets here shows on the website and in the app ---- */
+    /* Website settings: the announcement bar, the featured event and the home page line. */
+    site: function () {
+      var d = { announce: { on: true, text: 'Night Salon returns this Friday. A few tickets left.', link: 'event.html?id=night-salon-04' }, featured: 'night-salon-04', heroLine: 'Supper clubs, wellness, music, workshops and private evenings, under one roof.', hero: HERO.map(function (h) { return h.img; }) };
+      var v = read(KEYS.site, null); if (!v) return d;
+      for (var k in d) if (v[k] === undefined) v[k] = d[k];
+      return v;
+    },
+    setSite: function (patch) { var v = store.site(); for (var k in patch) v[k] = patch[k]; write(KEYS.site, v, { type: 'site' }); return v; },
+    /* Promo codes, made in the dashboard and accepted at checkout on the website and in the app. */
+    promos: function () { return read(KEYS.promos, [{ code: 'HAUSFRIEND', kind: 'percent', value: 10, note: 'Friends of the house', uses: 14, active: true, sample: true }, { code: 'FIRSTTABLE', kind: 'amount', value: 50, note: 'First supper club', uses: 6, active: true, sample: true }]); },
+    savePromos: function (list) { write(KEYS.promos, list, { type: 'promo' }); },
+    addPromo: function (p) { var all = store.promos().filter(function (x) { return x.code !== p.code; }); p.code = String(p.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); p.uses = p.uses || 0; p.active = p.active !== false; if (!p.code) return null; all.unshift(p); store.savePromos(all); return p; },
+    removePromo: function (code) { store.savePromos(store.promos().filter(function (x) { return x.code !== code; })); },
+    /* findPromo('hausfriend') → the promo, or null. discount(promo, total) → amount taken off. */
+    findPromo: function (code) { code = String(code || '').toUpperCase().trim(); var hit = store.promos().filter(function (x) { return x.active && x.code === code; })[0]; return hit || null; },
+    discount: function (promo, total) { if (!promo) return 0; var off = promo.kind === 'percent' ? Math.round(total * Math.min(100, Math.max(0, Number(promo.value) || 0)) / 100) : Math.max(0, Number(promo.value) || 0); return Math.min(total, off); },
+    usePromo: function (code) { store.savePromos(store.promos().map(function (x) { if (x.code === code) x.uses = (x.uses || 0) + 1; return x; })); },
+    /* The app inbox. A message the team sends from the dashboard lands here at once. */
+    inbox: function () { return read(KEYS.inbox, [{ t: Date.now() - 3600000, title: 'Welcome to the house', body: 'This is where ticket confirmations, reminders and waitlist news arrive.', route: 'whats-on', read: false }]); },
+    pushInbox: function (m) { var list = store.inbox(); list.unshift({ t: Date.now(), title: String(m.title || '').slice(0, 80), body: String(m.body || '').slice(0, 240), route: m.route || 'inbox', read: false, from: m.from || 'team' }); write(KEYS.inbox, list.slice(0, 30), { type: 'inbox', title: m.title, body: m.body, route: m.route || 'inbox' }); },
+    /* Messages the team has sent (push, WhatsApp, email), newest first. */
+    campaigns: function () { return read(KEYS.campaigns, []); },
+    addCampaign: function (c) { var all = store.campaigns(); c.id = ref('MSG'); c.at = Date.now(); all.unshift(c); write(KEYS.campaigns, all.slice(0, 40), { type: 'campaign', id: c.id }); return c; },
+    /* Newsletter sign ups from the website. */
+    subscribers: function () { return read(KEYS.subs, []); },
+    addSubscriber: function (email, source) { email = String(email || '').trim().toLowerCase().slice(0, 120); if (!email) return; var all = store.subscribers(); if (all.some(function (x) { return x.email === email; })) return; all.unshift({ email: email, source: source || 'Website', at: Date.now() }); write(KEYS.subs, all.slice(0, 500), { type: 'subscriber' }); },
+    /* Notes, tags and VIP marks the team keeps on a guest (keyed by phone or name). */
+    guestNotes: function () { return read(KEYS.guests, {}); },
+    setGuestNote: function (key, patch) { var m = store.guestNotes(); var g = m[key] || {}; for (var k in patch) g[k] = patch[k]; m[key] = g; write(KEYS.guests, m, { type: 'guest', key: key }); return g; },
+    /* Who did what, newest first. */
+    activity: function () { return read(KEYS.activity, []); },
+    log: function (who, what) { var all = store.activity(); all.unshift({ who: String(who || 'Team').slice(0, 40), what: String(what || '').slice(0, 160), at: Date.now() }); write(KEYS.activity, all.slice(0, 80), { type: 'activity' }); },
+    updateWaitlist: function (eventId, patch) { var w = store.waitlist().map(function (x) { if (x.eventId === eventId) { for (var k in patch) x[k] = patch[k]; } return x; }); write(KEYS.waitlist, w, { type: 'waitlist', eventId: eventId }); },
+    leaveWaitlist: function (eventId) { write(KEYS.waitlist, store.waitlist().filter(function (x) { return x.eventId !== eventId; }), { type: 'waitlist', eventId: eventId }); },
     reset: function () { Object.keys(KEYS).forEach(function (k) { try { localStorage.removeItem(KEYS[k]); } catch (err) { /* ignore */ } }); fire({ key: 'reset' }, false); if (channel) { try { channel.postMessage({ key: 'reset' }); } catch (err) { /* ignore */ } } }
   };
 
@@ -332,7 +399,7 @@
       if (isNaN(ev.end)) ev.end = new Date(ev.start.getTime() + 2 * 3600000);
       ev.custom = true; ev.kind = ev.kind || 'ticket'; ev.tickets = ev.tickets && ev.tickets.length ? ev.tickets : [{ id: 'entry', name: 'General entry', price: Number(ev.price) || 0 }];
       ev.addons = ev.addons || []; ev.includes = ev.includes || []; ev.capacity = Number(ev.capacity) || 20; ev.soldBase = 0;
-      ev.motif = ev.motif || 'arch'; ev.no = ev.no || 'New'; ev.line = ev.line || ''; ev.body = ev.body || ev.line; ev.policy = ev.policy || 'Refunds up to 48 hours before.';
+      ev.motif = ev.motif || 'arch'; ev.img = ev.img || catOf(ev.cat).img; ev.no = ev.no || 'New'; ev.line = ev.line || ''; ev.body = ev.body || ev.line; ev.policy = ev.policy || 'Refunds up to 48 hours before.';
       ev.room = ev.room || 'The Main Room'; ev.host = ev.host || 'Bēsia Haus';
       EVENTS.push(ev);
     });
@@ -343,7 +410,7 @@
   }
   function soldLive(ev) {
     var n = 0;
-    store.bookings().forEach(function (b) { if (b.eventId === ev.id && !b.sample && b.status !== 'Cancelled') b.lines.forEach(function (l) { var t = ev.tickets.filter(function (x) { return x.id === l.id; })[0]; n += l.qty * ((t && t.seats) || 1); }); });
+    store.bookings().forEach(function (b) { if (b && b.eventId === ev.id && !b.sample && b.status !== 'Cancelled' && b.status !== 'Refunded') (b.lines || []).forEach(function (l) { var t = ev.tickets.filter(function (x) { return x.id === l.id; })[0]; n += l.qty * ((t && t.seats) || 1); }); });
     return n;
   }
   function spacesLeft(ev) { return Math.max(0, ev.capacity - ev.soldBase - soldLive(ev)); }
@@ -383,7 +450,7 @@
 
   global.HAUS = {
     config: CONFIG, categories: CATEGORIES, events: EVENTS, beauty: BEAUTY, spaces: SPACES, statuses: STATUSES,
-    fmt: fmt, poster: poster, art: art, store: store,
+    fmt: fmt, poster: poster, art: art, store: store, asset: asset, img: img, eventImg: eventImg, library: LIBRARY, hero: HERO,
     eventById: eventById, catOf: catOf, upcoming: upcoming, spacesLeft: spacesLeft, fromPrice: fromPrice, availability: availability, cta: cta, isOpen: isOpen,
     qrPayload: qrPayload, qrSvg: qrSvg
   };

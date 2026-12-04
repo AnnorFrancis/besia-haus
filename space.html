@@ -9,9 +9,11 @@
   <meta name="theme-color" content="#12161C">
   <link rel="stylesheet" href="assets/css/haus.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/cine.css">
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.HAUS_SITE_READY)document.documentElement.classList.remove('js')},2500)</script>
   <script src="assets/js/haus-data.js" defer></script>
   <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/cine.js" defer></script>
 </head>
 <body id="top" data-page="space">
   <a class="skip" href="#main">Skip to content</a>
@@ -59,109 +61,123 @@
   <!-- nav:end -->
   <main id="main" tabindex="-1">
 
-    <!-- Hero -->
-    <section class="page-hero" data-ground="ink" aria-labelledby="space-title">
-      <div class="wrap split split--wide-left">
-        <div class="split__copy">
-          <span class="macron reveal"></span>
-          <p class="label reveal">The Space</p>
-          <h1 class="display reveal" id="space-title" style="--i:1">Five rooms, one front door.</h1>
-          <p class="deck reveal" style="--i:2">A main room for a hundred, a dining room for twenty four, a terrace, a garden room and a studio. They work on their own, or together as one house for the night.</p>
-          <div class="btn-row reveal" style="--i:3">
-            <a class="btn btn--brass" href="#hire">Enquire about private hire</a>
-            <a class="link-arrow" href="#rooms">See the rooms</a>
-          </div>
+    <!-- Hero: the rooms, one after another -->
+    <section class="cine cine--page" data-ground="night" data-slides="room-main|mood-courtyard|room-dining|room-terrace|room-garden" data-captions="The Main Room|The courtyard|The Dining Room|The Terrace|The Garden Room" aria-labelledby="space-title">
+      <div class="wrap cine__content">
+        <p class="label reveal">The Space</p>
+        <h1 class="cine__title reveal" id="space-title" style="--i:1">Five rooms, <b>one front door.</b></h1>
+        <p class="deck reveal" style="--i:2">A main room for a hundred and twenty, a dining room for twenty four, a terrace, a garden room and a studio. Take one, or take the whole house for the night.</p>
+        <div class="btn-row reveal" style="--i:3">
+          <a class="btn btn--brass" href="#hire">Enquire about private hire</a>
+          <a class="link-arrow" href="#rooms">See the rooms</a>
         </div>
-        <figure class="arch reveal" style="--i:2">
-          <img src="assets/img/lifestyle-sunset.webp" srcset="assets/img/lifestyle-sunset-sm.webp 480w, assets/img/lifestyle-sunset.webp 854w" sizes="(min-width: 900px) 34vw, 88vw" alt="A guest resting beside a fire bowl on a terrace at dusk" width="854" height="1280" fetchpriority="high" decoding="async">
-        </figure>
       </div>
     </section>
 
-    <!-- Rooms -->
-    <section class="section" id="rooms" data-ground="ivory" aria-labelledby="rooms-title">
+    <!-- Step inside: the entry film -->
+    <section class="section" id="inside" data-ground="ivory" aria-labelledby="inside-title">
+      <div class="wrap split">
+        <figure class="frame frame--arch reveal">
+          <video class="film" muted loop playsinline preload="none" poster="assets/video/entry-film-poster.webp" data-src="assets/video/entry-film.mp4" data-src-sm="assets/video/entry-film-480.mp4" aria-label="A short film: the front door opens on to the reception and its lit arches"></video>
+          <figcaption>The way in</figcaption>
+        </figure>
+        <div class="split__copy">
+          <span class="macron reveal"></span>
+          <p class="label reveal">Step inside</p>
+          <h2 class="h2 reveal" id="inside-title" style="--i:1">A house in Cantonments, <b>made for gathering.</b></h2>
+          <p class="deck reveal" style="--i:2">Bēsia Haus sits on a quiet street in Cantonments, Accra. You come in through one front door and the house opens up from there. Warm light, good sound and room to breathe, whether you are twelve people or a hundred and twenty.</p>
+          <div class="stats reveal" style="--i:3">
+            <div><b data-count="5">5</b><span>rooms</span></div>
+            <div><b data-count="120">120</b><span>standing in the Main Room</span></div>
+            <div><b data-count="60">60</b><span>seated in the Main Room</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rooms: one spread each, drawn by the script from the house data -->
+    <section class="section" id="rooms" data-ground="paper" aria-labelledby="rooms-title">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
             <span class="macron"></span>
             <p class="label">The rooms</p>
-            <h2 class="h2" id="rooms-title">Take one, or take the house.</h2>
+            <h2 class="h2" id="rooms-title">Take one, or <b>take the house.</b></h2>
+            <p class="deck">Each room works on its own. Together they make one house for the night.</p>
           </div>
         </div>
-        <div class="room-grid" id="room-cards"></div>
-      </div>
-    </section>
-
-    <!-- Amenities -->
-    <section class="section" data-ground="paper" aria-labelledby="amen-title">
-      <div class="wrap split split--top">
-        <div class="split__copy">
-          <span class="macron reveal"></span>
-          <p class="label reveal">In the house</p>
-          <h2 class="h2 reveal" id="amen-title" style="--i:1">What comes with the keys.</h2>
-          <p class="deck reveal" style="--i:2">Everything below is in the building. Tell us what you need and the team sets it up before you arrive.</p>
-        </div>
-        <ul class="amen reveal" style="--i:2">
-          <li>Sound system</li>
-          <li>Projector and screen</li>
-          <li>Kitchen</li>
-          <li>Terrace bar</li>
-          <li>Backup power</li>
-          <li>Wifi</li>
-          <li>Step-free ground floor</li>
-          <li>Parking nearby</li>
-          <li>Cloakroom</li>
-          <li>Changing room</li>
-        </ul>
+        <div class="spreads" id="room-cards"></div>
       </div>
     </section>
 
     <!-- Location -->
     <section class="section" id="location" data-ground="ivory" aria-labelledby="loc-title">
-      <div class="wrap split">
-        <div class="map reveal">
-          <svg viewBox="0 0 600 440" role="img" aria-label="A drawn map with a pin on Bēsia Haus in Cantonments, Accra">
-            <rect width="600" height="440" fill="#E8DDCB"/>
-            <path d="M-20 90 210 60l40 150-270 60zM270 50l350-40v150l-310 50zM-20 300l250-50 30 210H-20zM300 240l320-56v280H330z" fill="#F4EDE0" opacity=".6"/>
-            <path d="M400 290c40-18 96-14 130 12s40 72 8 96-92 22-126-6-48-86-12-102z" fill="#C8D0BC"/>
-            <g fill="none" stroke="#FBF7EF" stroke-linecap="round">
-              <path d="M-20 286C120 250 220 232 318 214s190-40 310-64" stroke-width="20"/>
-              <path d="M236-20c8 90 30 170 52 240s40 150 44 240" stroke-width="14"/>
-              <path d="M-20 76 250 44M262 42l360-44M-20 190l226-44M40 460 20 288M150 460l-26-196M470 460 440 190M560 190l40 270M380 20l24 150M500 6l22 150" stroke-width="7"/>
-            </g>
-            <g fill="none" stroke="#D6BC98" stroke-width="1.5" stroke-dasharray="2 9" stroke-linecap="round">
-              <path d="M-20 286C120 250 220 232 318 214s190-40 310-64"/>
-            </g>
-            <circle class="map__pulse" cx="318" cy="214" r="30" fill="#C79A5E"/>
-            <circle cx="318" cy="214" r="11" fill="#6F4A1B" stroke="#FBF7EF" stroke-width="4"/>
-            <text x="340" y="204" font-size="17" font-weight="600" fill="#12161C">Bēsia Haus</text>
-            <text x="340" y="224" font-size="10.5" font-weight="600" letter-spacing="2.4" fill="#5B5347">CANTONMENTS</text>
-            <text x="30" y="420" font-size="10.5" font-weight="600" letter-spacing="2.4" fill="#5B5347">TOWARDS OSU</text>
-            <text x="452" y="34" font-size="10.5" font-weight="600" letter-spacing="2.4" fill="#5B5347">TO THE AIRPORT</text>
-          </svg>
-        </div>
+      <div class="wrap split split--wide-left">
         <div class="split__copy">
           <span class="macron reveal"></span>
           <p class="label reveal">Where</p>
-          <h2 class="h2 reveal" id="loc-title" style="--i:1">Cantonments, Accra</h2>
+          <h2 class="h2 reveal" id="loc-title" style="--i:1">Cantonments, <b>Accra.</b></h2>
           <p class="deck reveal" style="--i:2">A quiet residential street, a short drive from Osu and from Kotoka International Airport. The exact address and a map pin are sent with every confirmed booking.</p>
-          <div class="btn-row reveal" style="--i:3">
+          <ul class="points reveal" style="--i:3">
+            <li>A short drive from Osu</li>
+            <li>A short drive from Kotoka International Airport</li>
+            <li>Parking nearby</li>
+            <li>Step-free ground floor</li>
+          </ul>
+          <div class="btn-row reveal" style="--i:4">
             <a class="link-arrow" href="https://wa.me/233240787993" target="_blank" rel="noopener noreferrer">Ask for directions on WhatsApp</a>
           </div>
+        </div>
+        <figure class="frame frame--arch reveal" style="--i:2">
+          <img src="assets/img/haus/studio-push-door.webp" srcset="assets/img/haus/studio-push-door-sm.webp 540w, assets/img/haus/studio-push-door.webp 1200w" sizes="(min-width: 900px) 34vw, 88vw" alt="A woman in a cream top smiling at the glass front door, under a sign that says push" width="1200" height="1600" loading="lazy" decoding="async">
+          <figcaption>The front door</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- What comes with the house, over a photograph -->
+    <section class="band-photo" data-ground="night" data-bg="mood-courtyard" aria-labelledby="amen-title">
+      <div class="wrap band__grid">
+        <div>
+          <span class="macron reveal"></span>
+          <p class="label reveal">In the house</p>
+          <h2 class="h2 reveal" id="amen-title" style="--i:1">What comes <b>with the keys.</b></h2>
+          <p class="deck reveal" style="--i:2">Everything here is already in the building. Tell us what you need and the team sets it up before you arrive.</p>
+          <div class="btn-row reveal" style="--i:3">
+            <a class="btn btn--brass" href="#hire">Enquire about private hire</a>
+          </div>
+        </div>
+        <div class="glasscard reveal" style="--i:2">
+          <ul class="amen">
+            <li>Sound system</li>
+            <li>Projector and screen</li>
+            <li>Kitchen</li>
+            <li>Terrace bar</li>
+            <li>Backup power</li>
+            <li>Wifi</li>
+            <li>Step-free ground floor</li>
+            <li>Parking nearby</li>
+            <li>Cloakroom</li>
+            <li>Changing room</li>
+          </ul>
         </div>
       </div>
     </section>
 
     <!-- Private hire enquiry -->
     <section class="section" id="hire" data-ground="blush" aria-labelledby="hire-title">
-      <div class="wrap">
-        <div class="sec-head reveal">
-          <div>
-            <span class="macron"></span>
-            <p class="label">Private hire</p>
-            <h2 class="h2" id="hire-title">Tell us about your occasion.</h2>
-            <p class="deck">Nothing is booked by sending this. The team reads every enquiry and replies with what is possible.</p>
-          </div>
+      <div class="wrap formwrap">
+        <div class="formwrap__intro reveal">
+          <span class="macron"></span>
+          <p class="label">Private hire</p>
+          <h2 class="h2" id="hire-title">Tell us about <b>your occasion.</b></h2>
+          <p class="deck">Nothing is booked by sending this. The team reads every enquiry and replies with what is possible.</p>
+          <ul class="points">
+            <li>A reply within two working days</li>
+            <li>One room, or the whole house</li>
+            <li>Sound, catering and set up can be arranged</li>
+          </ul>
+          <figure class="frame frame--wide"><img src="assets/img/haus/room-dining-sm.webp" alt="A table laid for a private dinner, with candles and wine glasses" width="760" height="507" loading="lazy" decoding="async"></figure>
         </div>
 
         <div class="formcard glass glass--light reveal">
