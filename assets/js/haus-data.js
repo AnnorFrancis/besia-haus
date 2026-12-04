@@ -1,11 +1,11 @@
 /* ==========================================================================
    BĒSIA HAUS · one source of truth (demonstration build)
-   The website, the app and the dashboard all read this one file and one
+   The website, the app and the management system all read this one file and one
    shared store, which is the point of the whole platform: publish once, it
    appears everywhere; book anywhere, the team sees it at once.
 
    In the demonstration the "database" is the browser's own storage, so a
-   ticket bought in the app appears in the dashboard on the same device.
+   ticket bought in the app appears in the management system on the same device.
    In the real build this file becomes the API client for the database and
    nothing else on the page changes.
 
@@ -18,7 +18,7 @@
     name: 'Bēsia Haus',
     place: 'Cantonments, Accra',
     currency: 'GHS',
-    usdRate: 12.5,            // sample rate, set by the team in the dashboard
+    usdRate: 12.5,            // sample rate, set by the team in the management system
     whatsapp: '233240787993',
     email: 'hello@besia.co'
   };
@@ -225,7 +225,7 @@
      Every event, category and room wears a photograph. The sample build uses
      free licence photography (credits in assets/img/haus/CREDITS.txt) and the
      house's own studio photographs; the team replaces each one from the
-     dashboard as their own pictures arrive. */
+     management system as their own pictures arrive. */
   var LIBRARY = [
     { id: 'hero-salon', label: 'Night Salon chair' }, { id: 'ev-night-salon-04', label: 'Music night' }, { id: 'cat-night-salon', label: 'Turntable' }, { id: 'mood-jazz', label: 'Live band' }, { id: 'hero-night', label: 'Friends at night' },
     { id: 'ev-harmattan-supper', label: 'Long table, candles' }, { id: 'hero-table', label: 'Long table, flowers' }, { id: 'cat-table', label: 'Supper club' }, { id: 'mood-plate', label: 'Plated course' },
@@ -239,7 +239,7 @@
     { id: 'mood-courtyard', label: 'Courtyard at dusk' }, { id: 'mood-dusk', label: 'Table at dusk' },
     { id: 'studio-lounge', label: 'Bēsia lounge' }, { id: 'studio-logo-wall-2', label: 'Bēsia logo wall' }, { id: 'studio-mirror-chair', label: 'Bēsia mirror room' }, { id: 'studio-push-door', label: 'Bēsia front door' }
   ];
-  /* The slides behind the home page. The team can reorder these in the dashboard. */
+  /* The slides behind the home page. The team can reorder these in the management system. */
   var HERO = [
     { img: 'hero-table', kicker: 'Haus Table', line: 'One long table, twenty four seats.', cat: 'table' },
     { img: 'hero-salon', kicker: 'Night Salon', line: 'The salon chairs, open late.', cat: 'night-salon' },
@@ -330,7 +330,7 @@
       var all = store.beautyRequests().map(function (r) { if (r.ref === refId) { for (var k in patch) r[k] = patch[k]; } return r; });
       write(KEYS.beauty, all, { type: 'beauty-update', ref: refId });
     },
-    /* Events the team publishes from the dashboard, and the state they set
+    /* Events the team publishes from the management system, and the state they set
        (postponed, cancelled, archived). Both reach the website and app at once. */
     customEvents: function () { return read(KEYS.events, []); },
     addEvent: function (ev) {
@@ -358,7 +358,7 @@
       return v;
     },
     setSite: function (patch) { var v = store.site(); for (var k in patch) v[k] = patch[k]; write(KEYS.site, v, { type: 'site' }); return v; },
-    /* Promo codes, made in the dashboard and accepted at checkout on the website and in the app. */
+    /* Promo codes, made in the management system and accepted at checkout on the website and in the app. */
     promos: function () { return read(KEYS.promos, [{ code: 'HAUSFRIEND', kind: 'percent', value: 10, note: 'Friends of the house', uses: 14, active: true, sample: true }, { code: 'FIRSTTABLE', kind: 'amount', value: 50, note: 'First supper club', uses: 6, active: true, sample: true }]); },
     savePromos: function (list) { write(KEYS.promos, list, { type: 'promo' }); },
     addPromo: function (p) { var all = store.promos().filter(function (x) { return x.code !== p.code; }); p.code = String(p.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); p.uses = p.uses || 0; p.active = p.active !== false; if (!p.code) return null; all.unshift(p); store.savePromos(all); return p; },
@@ -367,7 +367,7 @@
     findPromo: function (code) { code = String(code || '').toUpperCase().trim(); var hit = store.promos().filter(function (x) { return x.active && x.code === code; })[0]; return hit || null; },
     discount: function (promo, total) { if (!promo) return 0; var off = promo.kind === 'percent' ? Math.round(total * Math.min(100, Math.max(0, Number(promo.value) || 0)) / 100) : Math.max(0, Number(promo.value) || 0); return Math.min(total, off); },
     usePromo: function (code) { store.savePromos(store.promos().map(function (x) { if (x.code === code) x.uses = (x.uses || 0) + 1; return x; })); },
-    /* The app inbox. A message the team sends from the dashboard lands here at once. */
+    /* The app inbox. A message the team sends from the management system lands here at once. */
     inbox: function () { return read(KEYS.inbox, [{ t: Date.now() - 3600000, title: 'Welcome to the house', body: 'This is where ticket confirmations, reminders and waitlist news arrive.', route: 'whats-on', read: false }]); },
     pushInbox: function (m) { var list = store.inbox(); list.unshift({ t: Date.now(), title: String(m.title || '').slice(0, 80), body: String(m.body || '').slice(0, 240), route: m.route || 'inbox', read: false, from: m.from || 'team' }); write(KEYS.inbox, list.slice(0, 30), { type: 'inbox', title: m.title, body: m.body, route: m.route || 'inbox' }); },
     /* Messages the team has sent (push, WhatsApp, email), newest first. */
@@ -390,7 +390,7 @@
   /* ---------------------------------------------------------------- queries */
   function eventById(id) { for (var i = 0; i < EVENTS.length; i++) if (EVENTS[i].id === id) return EVENTS[i]; return null; }
   function catOf(id) { for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return CATEGORIES[i]; return CATEGORIES[0]; }
-  /* Bring dashboard-published events into the one list (dates are stored as text). */
+  /* Bring management system-published events into the one list (dates are stored as text). */
   function mergeCustom() {
     for (var i = EVENTS.length - 1; i >= 0; i--) if (EVENTS[i].custom) EVENTS.splice(i, 1);
     store.customEvents().forEach(function (raw) {

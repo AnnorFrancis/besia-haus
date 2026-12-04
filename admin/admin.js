@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BĒSIA HAUS · team dashboard (demonstration build)
+   BĒSIA HAUS · team management system (demonstration build)
 
    Everything on this page is read from the one shared store in
    assets/js/haus-data.js. Nothing is copied and kept: when the store changes
@@ -2127,7 +2127,7 @@
   VIEWS.team = {
     shell: function () {
       return '<div class="cards" id="tm-roles"></div>' +
-        panel('Activity log', '<ol class="feed" id="tm-log"></ol>', { line: 'Every change made from this dashboard, newest first.', aside: liveDot('Live') });
+        panel('Activity log', '<ol class="feed" id="tm-log"></ol>', { line: 'Every change made from this management system, newest first.', aside: liveDot('Live') });
     },
     fill: function () {
       region('tm-roles', function () {
@@ -2901,7 +2901,7 @@
     var section = sectionOf(id), view = VIEWS[id];
     $('page-title').textContent = section.name;
     $('page-line').textContent = section.line;
-    doc.title = section.name + ' · Bēsia Haus team dashboard';
+    doc.title = section.name + ' · Bēsia Haus team management system';
     doc.body.setAttribute('data-route', id);
     painted = { 'role-switch': painted['role-switch'] };
     waiting = {};

@@ -27,7 +27,7 @@
 
   var ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   /* Escapes for HTML and, because the house never prints long dashes, turns
-     any that arrive from the dashboard into commas. */
+     any that arrive from the management system into commas. */
   function esc(value) {
     return String(value == null ? '' : value)
       .replace(/\s*[\u2013\u2014]\s*/g, ', ')
@@ -66,7 +66,7 @@
     return H.upcoming(cat).filter(function (e) { return e.end && e.end.getTime() >= now; });
   }
   /* HAUS.poster() prints titles as HTML (the built-in ones carry <b>). Events
-     published from the dashboard are typed by people, so every field is
+     published from the management system are typed by people, so every field is
      escaped first (the picture address too, which is printed into src) and
      only the <b> pair is let back through. */
   function safePoster(ev, opts) {
@@ -874,7 +874,7 @@
     }
 
     /* Live availability: a ticket bought in the app or a change made in the
-       dashboard redraws the list, quietly, keeping the visitor's place. */
+       management system redraws the list, quietly, keeping the visitor's place. */
     H.store.on(function (msg) {
       if (msg && msg.what && msg.what.type === 'saved') { syncSaved(); return; }
       run('calendar refresh', function () {
@@ -951,7 +951,7 @@
       '</div>';
     hero.hidden = false;
     if (window.HAUS_CINE && hero._cine) window.HAUS_CINE.mount(hero);
-    /* An event published from the dashboard may carry its own uploaded
+    /* An event published from the management system may carry its own uploaded
        picture. It is set as a style value, never written into the markup. */
     if (ev.img && !IMG_NAME.test(ev.img)) {
       var ownPhoto = function () {
@@ -1062,7 +1062,7 @@
       var sum = function (list) { return list.reduce(function (n, l) { return n + l.qty * l.price; }, 0); };
       var tickets = sum(lines), extras = sum(addons), gross = tickets + extras;
       /* The promo code is looked up fresh every time, so one that is switched
-         off or removed in the dashboard stops counting at once. The discount
+         off or removed in the management system stops counting at once. The discount
          can never be more than the order itself. */
       var promo = order.promo && gross > 0 ? H.store.findPromo(order.promo) : null;
       var discount = promo ? clamp(Math.round(Number(H.store.discount(promo, gross)) || 0), 0, gross) : 0;
@@ -1600,7 +1600,7 @@
       note($('#co-alert'), alert || '', 'bad');
     }
 
-    /* ---- promo code: checked against the codes kept in the dashboard ---- */
+    /* ---- promo code: checked against the codes kept in the management system ---- */
     function applyPromo() {
       var input = $('#co-promo'), msg = $('#co-promo-msg');
       if (!input || paying || input.closest('[hidden]')) return;
@@ -1753,7 +1753,7 @@
       if (others.length) fillRail($('#more-rail'), others, quiet);
     }
 
-    /* ---- live updates: this tab, the app, the dashboard ---- */
+    /* ---- live updates: this tab, the app, the management system ---- */
     H.store.on(function (msg) {
       if (msg && msg.what && msg.what.type === 'saved') { syncSaved(); return; }
       if (gone) return;

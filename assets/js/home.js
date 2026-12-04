@@ -2,7 +2,7 @@
    BĒSIA HAUS · the home page
    site.js calls window.HAUS_HOME(kit) with its own helpers (escaping, cards,
    forms). Everything drawn here comes from the one shared store, so what the
-   team changes in the dashboard (featured event, announcement, home line,
+   team changes in the management system (featured event, announcement, home line,
    slides) shows here at once.
    ========================================================================== */
 window.HAUS_HOME = function (kit) {
@@ -177,7 +177,7 @@ window.HAUS_HOME = function (kit) {
       onSubmit: function (f) {
         var email = f && f.elements && f.elements.email ? f.elements.email.value : '';
         H.store.addSubscriber(email, 'Website');
-        return { title: 'You are on the list.', message: 'Thank you. This is a sample, so no email has been sent. Your address now shows in the team dashboard, under Website, exactly as it will in the real build.' };
+        return { title: 'You are on the list.', message: 'Thank you. This is a sample, so no email has been sent. Your address now shows in the team management system, under Website, exactly as it will in the real build.' };
       }
     });
   }
@@ -193,7 +193,7 @@ window.HAUS_HOME = function (kit) {
   run('home news', initNews);
 
   /* A booking made here, in the app or by the team, and anything the team
-     changes in the dashboard, redraws the parts it touches. */
+     changes in the management system, redraws the parts it touches. */
   H.store.on(function (msg) {
     if (msg && msg.what && msg.what.type === 'saved') return;
     run('home refresh', function () {

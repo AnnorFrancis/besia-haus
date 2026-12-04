@@ -1,7 +1,7 @@
 /* ==========================================================================
    BĒSIA HAUS · the app (demonstration build)
    One small hash router, one sheet, one store. Every booking goes through
-   HAUS.store, the same store the website and the team dashboard read, so
+   HAUS.store, the same store the website and the team management system read, so
    what a guest does here shows up there at once.
    ========================================================================== */
 (function () {
@@ -55,7 +55,7 @@
     showBanner(title, body, route);
   }
   /* The banner alone: used for the app's own news and for a message the
-     team sends from the dashboard, which the shared store has already saved. */
+     team sends from the management system, which the shared store has already saved. */
   function showBanner(title, body, route) {
     var old = $('.banner', overlay); if (old) old.remove();
     var b = document.createElement('button'); b.className = 'banner'; b.type = 'button'; b.setAttribute('data-go', route || 'inbox');
@@ -491,7 +491,7 @@
     if (c.d.email && !emailOk(c.d.email)) e.email = 'That email does not look right.';
     c.errors = e; return !Object.keys(e).length;
   }
-  /* Promo codes are made by the team in the dashboard and shared with the website. HAUS10 is the standing sample. */
+  /* Promo codes are made by the team in the management system and shared with the website. HAUS10 is the standing sample. */
   function promoFor(code) {
     var hit = null; try { hit = S.findPromo(code); } catch (err) { }
     if (!hit && code === 'HAUS10') hit = { code: 'HAUS10', kind: 'percent', value: 10 };
@@ -570,7 +570,7 @@
     signout: function () { S.setProfile(null); setGuest(false); location.hash = ''; render(); },
     'delete': function () { simpleSheet({ kind: 'confirm', title: 'Delete my account', text: 'This removes your profile and preferences. Tickets you have already paid for stay valid and are sent to your email. Apple and Google both require every app to offer this.', yes: 'delete-yes', yesLabel: 'Delete' }, confirmSheet, 'Delete my account'); },
     'delete-yes': function () { closeSheet(true); S.setProfile(null); setGuest(false); lsSet(INBOX, null); location.hash = ''; render(); toast('Account deleted'); },
-    reset: function () { simpleSheet({ kind: 'confirm', title: 'Reset the demonstration', text: 'This clears every booking, request and saved evening made on this device, here and in the dashboard.', yes: 'reset-yes', yesLabel: 'Reset' }, confirmSheet, 'Reset'); },
+    reset: function () { simpleSheet({ kind: 'confirm', title: 'Reset the demonstration', text: 'This clears every booking, request and saved evening made on this device, here and in the management system.', yes: 'reset-yes', yesLabel: 'Reset' }, confirmSheet, 'Reset'); },
     'reset-yes': function () { closeSheet(true); S.reset(); setGuest(false); try { localStorage.removeItem(INBOX); } catch (e) { /* ignore */ } location.hash = ''; render(); toast('Demonstration reset'); },
     download: function () { toast('Your data file is emailed to you in the real app'); },
     wallet: function () { toast('Wallet passes arrive with the store apps'); },
@@ -697,7 +697,7 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(function () { /* the app works without it */ });
 
   window.addEventListener('hashchange', function () { render(); });
-  /* One management system: a message sent from the team dashboard appears
+  /* One shared store: a message sent from the team management system appears
      here at once, and anything the team publishes or changes redraws the
      screen the guest is on (never while a sheet or checkout is open). */
   var LIVE_SCREENS = { home: 1, 'whats-on': 1, inbox: 1, saved: 1 };

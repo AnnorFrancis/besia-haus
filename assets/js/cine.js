@@ -15,7 +15,7 @@
   function safe(fn) { try { fn(); } catch (err) { if (window.console) console.error('[cine]', err); } }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  /* Image names come from our own markup or the dashboard; allow only plain names. */
+  /* Image names come from our own markup or the management system; allow only plain names. */
   function cleanName(n) { n = String(n || '').trim(); return /^[a-z0-9-]{1,60}$/i.test(n) ? n : ''; }
 
   /* ------------------------------------------------------------ slideshow */

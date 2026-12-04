@@ -1,7 +1,7 @@
 /* ==========================================================================
    BĒSIA HAUS · shared design system
    One file of tokens and components used by the website, the app and the
-   dashboard, so the three always look like one house.
+   management system, so the three always look like one house.
    House rules: Montserrat only, upright, no italics. No long dashes in copy.
    ========================================================================== */
 
@@ -192,7 +192,7 @@ em, i { font-style: normal; }
    PHOTO CARDS
    Every event wears a photograph. The category sits in a glass chip at the
    top, the title and date are set over a soft shade at the bottom. Used at
-   every size by the website, the app and the dashboard.
+   every size by the website, the app and the management system.
    ========================================================================== */
 .poster {
   --p-fg: #FFF8EC; --p-ac: #E2BD80;
