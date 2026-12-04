@@ -1943,7 +1943,7 @@
   function inDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return H.fmt.date(d); }
   var PARTNERS = [
     { name: 'Araba Quaye',           kind: 'Chef',             model: 'Revenue share 70/30', last: 'The Long Table: Harmattan Supper', follow: 9,  status: 'Active' },
-    { name: 'Low End Social',        kind: 'DJ collective',    model: 'Fixed hire',          last: 'Night Salon: Highlife, Rewired',   follow: 4,  status: 'Active' },
+    { name: 'Low End Social',        kind: 'DJ collective',    model: 'Fixed hire',          last: 'The Listening Room: Vinyl Sunday', follow: 4,  status: 'Active' },
     { name: 'Selasi Adjei',          kind: 'Wellness teacher', model: 'Residency',           last: 'Sunday Sound Bath',                follow: 21, status: 'Active' },
     { name: 'Volta Botanical Drinks', kind: 'Brand sponsor',   model: 'In kind',             last: 'December Makers Market',           follow: 6,  status: 'Renewal due' },
     { name: 'Clay House Accra',      kind: 'Maker',            model: 'Co-produced',         last: 'Clay and Wine: Hand Building',     follow: 14, status: 'Active' },
@@ -1975,7 +1975,7 @@
   /* Sample partner terms, matched to the Partners section. */
   var SPLITS = {
     'harmattan-supper': { partner: 'Araba Quaye',      model: 'Revenue share 70/30', share: 0.7 },
-    'night-salon-04':   { partner: 'Low End Social',   model: 'Fixed hire',          fixed: 6000 },
+    'listening-room':   { partner: 'Low End Social',   model: 'Fixed hire',          fixed: 1200 },
     'sound-bath':       { partner: 'Selasi Adjei',     model: 'Residency',           share: 0.5 },
     'clay-and-wine':    { partner: 'Clay House Accra', model: 'Co-produced',         share: 0.5 }
   };

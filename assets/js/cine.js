@@ -33,7 +33,7 @@
       var s = document.createElement('div'); s.className = 'cine__slide';
       /* Hero photographs are large only where the screen is; the first is set at once, the rest when needed. */
       var url = img(n, small && !/^hero-/.test(n) ? true : false);
-      if (small && /^hero-(table|night|toast|yoga|bar)$/.test(n)) url = url.replace(/\.webp$/, '-md.webp');   /* a lighter copy for phones */
+      if (small && /^hero-(table|night|toast|yoga|bar|salon)$/.test(n)) url = url.replace(/\.webp$/, '-md.webp');   /* a lighter copy for phones */
       s.setAttribute('data-bg', url);
       if (i === 0) s.style.backgroundImage = 'url("' + s.getAttribute('data-bg') + '")';
       stage.appendChild(s); return s;

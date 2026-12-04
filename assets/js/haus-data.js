@@ -38,8 +38,8 @@
   }
 
   var CATEGORIES = [
-    { id: 'programming', img: 'cat-programming', name: 'Haus Programming', short: 'Programming', colour: '#C79A5E', line: 'Talks, listening sessions, pop-ups and markets.' },
-    { id: 'night-salon', img: 'cat-night-salon', name: 'Night Salon',      short: 'Night Salon', colour: '#8A2F5E', line: 'Music, DJs and late conversation.' },
+    { id: 'programming', img: 'cat-programming', name: 'Haus Programming', short: 'Programming', colour: '#C79A5E', line: 'Talks, music nights, pop-ups and markets.' },
+    { id: 'night-salon', img: 'studio-mirror-chair', name: 'Night Salon',      short: 'Night Salon', colour: '#8A2F5E', line: 'Bēsia Beauty, open late. Hair, lashes and treatments after dark.' },
     { id: 'wellness', img: 'cat-wellness', name: 'Haus Wellness',    short: 'Wellness',    colour: '#6E8A5B', line: 'Yoga, Pilates and sound baths.' },
     { id: 'table', img: 'cat-table', name: 'Haus Table',       short: 'Table',       colour: '#B4512F', line: 'Supper clubs and long lunches.' },
     { id: 'studio', img: 'cat-studio', name: 'Haus Studio',      short: 'Studio',      colour: '#3D4F8C', line: 'Workshops where you make something.' },
@@ -58,21 +58,21 @@
 
   var EVENTS = [
     {
-      id: 'night-salon-04', img: 'ev-night-salon-04', cat: 'night-salon', kind: 'ticket', no: 'No. 04', featured: true,
-      title: 'Night Salon: Highlife, Rewired', posterTitle: 'Highlife, <b>Rewired</b>',
-      line: 'Four selectors rework the highlife songbook for a small room. Doors at eight.',
-      body: 'Night Salon is the house after dark: one room, one sound system, a hundred guests. This edition hands the highlife songbook to four selectors and asks them to take it somewhere new. Come early, the terrace bar opens at seven.',
-      start: nextDow(5, 0, 20, 0), end: nextDow(5, 0, 23, 59), room: 'The Main Room and Terrace', host: 'Bēsia Haus with guest selectors',
-      capacity: 120, soldBase: 83, motif: 'moon',
+      id: 'night-salon-04', img: 'hero-salon', cat: 'night-salon', kind: 'ticket', no: 'No. 04', featured: true,
+      title: 'Night Salon: The Late Chair', posterTitle: 'Night Salon: <b>The Late Chair</b>',
+      line: 'Bēsia Beauty stays open late. Blow outs, lashes and treatments from six until eleven.',
+      body: 'Night Salon is Bēsia Beauty after dark. The chairs stay open until eleven for everyone who cannot come by day: a blow out before dinner, a lash set after work, a treatment with a glass in your hand. Low light, a good playlist and the stylists you already know. Book a chair and arrive at the time that suits you.',
+      start: nextDow(5, 0, 18, 0), end: nextDow(5, 0, 23, 0), room: 'Bēsia Beauty, the Salon Floor', host: 'The Bēsia Beauty team',
+      capacity: 40, soldBase: 27, motif: 'moon',
       tickets: [
-        { id: 'early', name: 'Early bird', price: 120, note: 'First fifty guests', soldOut: true },
-        { id: 'ga',    name: 'General entry', price: 180, note: 'Entry from 8pm' },
-        { id: 'vip',   name: 'Salon lounge', price: 450, note: 'Reserved seating, welcome serve, host', left: 8 },
-        { id: 'group', name: 'Table of four', price: 640, note: 'Four entries, one reserved table', seats: 4, left: 3 }
+        { id: 'early', name: 'Six o\'clock chair', price: 280, note: 'The first ten chairs of the night', soldOut: true },
+        { id: 'ga',    name: 'Express chair', price: 350, note: 'Wash and blow out, or a lash refill. About 45 minutes' },
+        { id: 'vip',   name: 'Signature chair', price: 650, note: 'Treatment, style and a welcome drink. About 90 minutes', left: 6 },
+        { id: 'group', name: 'Two chairs, side by side', price: 660, note: 'Two express chairs, booked together', seats: 2, left: 3 }
       ],
-      addons: [{ id: 'serve', name: 'Welcome cocktail', price: 60 }],
-      includes: ['Entry to both rooms', 'Cloakroom', 'Card and mobile money bar'],
-      policy: 'Tickets can be transferred to a friend up to two hours before doors. Refunds only if the house cancels or moves the date.'
+      addons: [{ id: 'serve', name: 'Scalp massage, 15 minutes', price: 80 }],
+      includes: ['A reserved chair with a Bēsia stylist', 'Tea, water and something small to eat', 'Aftercare advice to take home'],
+      policy: 'A chair can be moved to another Night Salon up to 24 hours before. Longer services, such as extensions, start with a consultation.'
     },
     {
       id: 'harmattan-supper', img: 'ev-harmattan-supper', cat: 'table', kind: 'reservation', no: 'Supper 12', featured: true,
@@ -227,7 +227,7 @@
      house's own studio photographs; the team replaces each one from the
      dashboard as their own pictures arrive. */
   var LIBRARY = [
-    { id: 'ev-night-salon-04', label: 'Dance floor' }, { id: 'cat-night-salon', label: 'Turntable' }, { id: 'mood-jazz', label: 'Live band' }, { id: 'hero-night', label: 'Friends at night' },
+    { id: 'hero-salon', label: 'Night Salon chair' }, { id: 'ev-night-salon-04', label: 'Music night' }, { id: 'cat-night-salon', label: 'Turntable' }, { id: 'mood-jazz', label: 'Live band' }, { id: 'hero-night', label: 'Friends at night' },
     { id: 'ev-harmattan-supper', label: 'Long table, candles' }, { id: 'hero-table', label: 'Long table, flowers' }, { id: 'cat-table', label: 'Supper club' }, { id: 'mood-plate', label: 'Plated course' },
     { id: 'hero-toast', label: 'Friends at dinner' }, { id: 'mood-friends', label: 'Laughing at the table' }, { id: 'mood-cheers', label: 'Cheers' }, { id: 'mood-glasses', label: 'Wine glasses' },
     { id: 'ev-slow-brunch', label: 'Brunch table' }, { id: 'mood-brunch', label: 'Brunch plates' }, { id: 'hero-bar', label: 'At the bar' }, { id: 'mood-cocktail', label: 'Cocktail' },
@@ -242,10 +242,11 @@
   /* The slides behind the home page. The team can reorder these in the dashboard. */
   var HERO = [
     { img: 'hero-table', kicker: 'Haus Table', line: 'One long table, twenty four seats.', cat: 'table' },
-    { img: 'hero-night', kicker: 'Night Salon', line: 'The house after dark.', cat: 'night-salon' },
+    { img: 'hero-salon', kicker: 'Night Salon', line: 'The salon chairs, open late.', cat: 'night-salon' },
     { img: 'hero-toast', kicker: 'Supper clubs', line: 'Eat with people you have not met yet.', cat: 'table' },
     { img: 'mood-courtyard', kicker: 'The Space', line: 'Five rooms, one front door.', cat: 'private' },
-    { img: 'hero-bar', kicker: 'The Terrace Bar', line: 'Open from seven, every evening.', cat: 'night-salon' }
+    { img: 'hero-night', kicker: 'Music nights', line: 'The house after dark.', cat: 'programming' },
+    { img: 'hero-bar', kicker: 'The Terrace Bar', line: 'Open from seven, every evening.', cat: 'table' }
   ];
   function eventImg(ev, small) {
     if (!ev) return img('hero-table', small);
@@ -300,7 +301,7 @@
   function seedEnquiries() {
     return [
       { ref: 'EN-SEED1', type: 'Private hire', name: 'Adwoa Asante', org: 'Kente Collective', when: 'A Friday in January', guests: 60, budget: 'GHS 25,000 to 40,000', note: 'Brand dinner for sixty, needs sound and a plated menu.', status: 'Tentatively held', at: Date.now() - 86400000 * 2, sample: true },
-      { ref: 'EN-SEED2', type: 'Brand partnership', name: 'Kojo Appiah', org: 'A drinks brand', when: 'First quarter', guests: 0, budget: 'Sponsorship', note: 'Would like to sponsor three Night Salon editions.', status: 'Under review', at: Date.now() - 86400000, sample: true },
+      { ref: 'EN-SEED2', type: 'Brand partnership', name: 'Kojo Appiah', org: 'A drinks brand', when: 'First quarter', guests: 0, budget: 'Sponsorship', note: 'Would like to pour the welcome drinks at three Night Salon evenings.', status: 'Under review', at: Date.now() - 86400000, sample: true },
       { ref: 'EN-SEED3', type: 'Programming proposal', name: 'Naa Dei', org: 'Independent facilitator', when: 'Monthly', guests: 14, budget: 'Revenue share', note: 'A monthly natural dye workshop in the Studio.', status: 'New enquiry', at: Date.now() - 3600000 * 5, sample: true }
     ];
   }
@@ -351,7 +352,7 @@
     /* ---- one management system: what the team sets here shows on the website and in the app ---- */
     /* Website settings: the announcement bar, the featured event and the home page line. */
     site: function () {
-      var d = { announce: { on: true, text: 'Night Salon returns this Friday. A few tickets left.', link: 'event.html?id=night-salon-04' }, featured: 'night-salon-04', heroLine: 'Supper clubs, wellness, music, workshops and private evenings, under one roof.', hero: HERO.map(function (h) { return h.img; }) };
+      var d = { announce: { on: true, text: 'Night Salon is back this Friday. The salon stays open until eleven.', link: 'event.html?id=night-salon-04' }, featured: 'night-salon-04', heroLine: 'Supper clubs, wellness, music, workshops and private evenings, under one roof.', hero: HERO.map(function (h) { return h.img; }) };
       var v = read(KEYS.site, null); if (!v) return d;
       for (var k in d) if (v[k] === undefined) v[k] = d[k];
       return v;
